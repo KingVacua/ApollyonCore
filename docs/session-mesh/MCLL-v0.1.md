@@ -1,8 +1,13 @@
 # MCLL Session Mesh v0.1
-Status: proposal. Not canon. Not an approved rule until Vacua approves it.
+Status: approved_rule
+Approval: APR-MCLL-001
+Approved by: Vacua
+Approved at: 2026-10-22
 Engine ID: BOV-ENG-MCLL-001
+Logical session: LS-VACUA-001
+Ledger path: data/session-mesh/LS-VACUA-001.json
+Repo: KingVacua/ApollyonCore
 Owner: VacuaInterval / Apollyon
-Date: 2026-10-22
 
 ## Purpose
 Make separate chat windows behave as one logical session by reading and appending one durable ledger. This file does not synchronize sessions by itself. A session that does not load the ledger is outside the mesh.
@@ -13,17 +18,18 @@ Make separate chat windows behave as one logical session by reading and appendin
 - Do not claim inaccessible memory, background monitoring, or cross-session sync.
 - Do not drop a unique unresolved conflict to save space.
 - Story changes still need an established cause.
+- This approval covers the engine and ledger path only. It does not approve story canon.
 
 ## Status labels
 canon | approved_rule | proposal | experiment | open_question | superseded | conflict
 
 ## Record
 Required: id, kind, status, text, source, created_at, session_id.
-Optional: depends_on, supersedes, hash.
+Optional: depends_on, supersedes, hash, approval_id.
 Kinds: canon_fact, rule, handoff, decision, conflict, asset, scene, prompt, signal.
 
 ## Operators
-1. Load: read ledger, rebuild indexes, mark this window as a node of logical session LS-VACUA-001.
+1. Load: read data/session-mesh/LS-VACUA-001.json, rebuild indexes, mark this window as a node of LS-VACUA-001.
 2. Append: new records only. Never rewrite history. Supersede by a new record.
 3. Gate: a write that changes canon requires status=canon and an approval id.
 4. Contradict: same subject, incompatible claims, neither superseded -> conflict, unresolved.
@@ -33,8 +39,6 @@ Kinds: canon_fact, rule, handoff, decision, conflict, asset, scene, prompt, sign
 ## Memory weights
 conflict 100, canon 80, approved_rule 70, open_question 50, proposal 20, experiment 10, superseded 0.
 
-## Current accessible sources
-- project_instructions.txt
-- Book_of_Vacua_Visual_Direction_v1.0.md, record BOV-VIS-001
-- KingVacua/ApollyonCore README principles: task lifecycle, explicit schemas, audit history, modular boundaries
-No versioned Book of Vacua story master was accessible in this session.
+## Change log
+v0.1 proposal committed as c79b47b.
+APR-MCLL-001: Vacua approved the engine and set the ledger path. No story-canon changes.

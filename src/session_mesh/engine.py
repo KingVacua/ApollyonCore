@@ -1,4 +1,4 @@
-"""MCLL Session Mesh v0.1. Proposal engine. Not story canon."""
+"""MCLL Session Mesh v0.1. Approved rule APR-MCLL-001. Not story canon."""
 from __future__ import annotations
 
 import hashlib
@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Iterable
 
 LOGICAL_SESSION = "LS-VACUA-001"
+LEDGER_PATH = "data/session-mesh/LS-VACUA-001.json"
+APPROVAL_ID = "APR-MCLL-001"
 WEIGHTS = {
     "conflict": 100,
     "canon": 80,
@@ -51,7 +53,7 @@ class Record:
 class SessionMesh:
     """One logical session. Windows are nodes. Ledger is the memory."""
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path = LEDGER_PATH):
         self.path = Path(path)
         self.records: list[Record] = []
         self.nodes: set[str] = set()
@@ -67,6 +69,8 @@ class SessionMesh:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "logical_session": LOGICAL_SESSION,
+            "ledger_path": LEDGER_PATH,
+            "approval_id": APPROVAL_ID,
             "nodes": sorted(self.nodes),
             "records": [r.to_dict() for r in self.records],
         }

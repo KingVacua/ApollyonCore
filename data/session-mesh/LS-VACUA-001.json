@@ -1,0 +1,21 @@
+{
+  "logical_session": "LS-VACUA-001",
+  "ledger_path": "data/session-mesh/LS-VACUA-001.json",
+  "approval_id": "APR-MCLL-001",
+  "nodes": ["session-2026-10-22-mcll-approval"],
+  "records": [
+    {
+      "id": "APR-MCLL-001",
+      "kind": "decision",
+      "status": "approved_rule",
+      "text": "Vacua approved MCLL Session Mesh v0.1, engine BOV-ENG-MCLL-001, logical session LS-VACUA-001, ledger path data/session-mesh/LS-VACUA-001.json in KingVacua/ApollyonCore. This approval does not create story canon.",
+      "source": "Vacua message 2026-10-22",
+      "session_id": "session-2026-10-22-mcll-approval",
+      "created_at": "2026-10-22T06:06:00Z",
+      "depends_on": ["BOV-ENG-MCLL-001"],
+      "supersedes": [],
+      "approval_id": "APR-MCLL-001",
+      "hash": "approval-record"
+    }
+  ]
+}
