@@ -26,7 +26,7 @@ apollyon (engine)          operator label (recorded, not authenticated)
    | set evidence status          |
    | submit recommendation ---->  record decision (approve/reject)
    |                              |  recorded in ledger
-   X cannot decide own rec        X decision executes nothing
+   X rejected as reviewer label  X decision executes nothing
 ```
 
 - One outward voice: every recommendation is issued as `apollyon`.

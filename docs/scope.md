@@ -19,8 +19,11 @@ approves them.
   rejects the reserved `apollyon` label — a label check only, not
   authenticated authority. Decisions are append-only.
 - Append-only, hash-chained JSONL ledger; state rebuilt by replay;
-  tampered, unsequenced, truncated, or externally modified files are
-  detected and rejected, including at append time.
+  tampered, unsequenced, or externally modified files are detected and
+  rejected, including at append time. Detection covers on-disk changes
+  since the current instance loaded; a fresh instance cannot detect
+  removal of a complete trailing event without an independently
+  retained checkpoint.
 - CLI (`apollyon task|recommend|review|ledger`) and a demo that runs with
   no model key, no network, and no external services.
 - Standard-library test suite and GitHub Actions CI.

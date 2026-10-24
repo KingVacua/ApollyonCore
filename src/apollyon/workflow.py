@@ -238,8 +238,8 @@ class WorkflowEngine:
         if not decided_by or decided_by.strip().lower() == APOLLYON_ACTOR:
             raise AuthorityError(
                 "review decisions require an operator label other than the "
-                "engine's reserved name; the engine cannot approve or reject "
-                "its own recommendations"
+                "engine's reserved name (a label check, not authenticated "
+                "authority)"
             )
         rec = self.recommendations.get(recommendation_id)
         if rec is None:

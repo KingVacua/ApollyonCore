@@ -54,7 +54,7 @@ def main() -> None:
         )
         print(f"submitted {rec.id} decision={rec.decision}")
 
-        print("\n== engine cannot approve its own recommendation ==")
+        print("\n== review recording rejects the reserved apollyon label ==")
         try:
             engine.record_review(rec.id, "approved",
                                  decided_by=APOLLYON_ACTOR)
