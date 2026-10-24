@@ -1,10 +1,12 @@
-"""Workflow engine: governed task lifecycle with human-only review outcomes.
+"""Workflow engine: governed task lifecycle with operator-labeled review.
 
-Authority model (v0.1):
+Authority model (v0.1) — operator-labeled review recording, without
+authenticated authority:
 - The engine, acting as 'apollyon', creates tasks, moves lifecycle state,
   sets evidence status, and submits recommendations.
-- Only a human actor (a label that is not 'apollyon') may record a review
-  decision on a recommendation.
+- Review decisions are recorded under an operator label that is not
+  'apollyon'. The engine blocks only its own reserved name; it cannot
+  establish that a reviewer is human or authenticate any operator.
 - Approving a recommendation records the decision in the ledger. It does
   not execute anything. This package has no execution path by design;
   protected operational changes belong to a separate authority (SEEL
@@ -23,6 +25,7 @@ from apollyon.models import (
     Recommendation,
     ReviewOutcome,
     Task,
+    require_boundary,
 )
 from apollyon.storage import Ledger
 
@@ -69,6 +72,7 @@ class WorkflowEngine:
         elif kind == "task.evidence_status.set":
             task = self.tasks[payload["task_id"]]
             task.evidence_status = payload["status"]
+            task.evidence_refs.extend(payload.get("evidence_refs_added", []))
             task.updated_at = timestamp
         elif kind == "recommendation.submitted":
             self.recommendations[payload["id"]] = Recommendation(
@@ -109,20 +113,16 @@ class WorkflowEngine:
         evidence_refs: list[str] | None = None,
         task_id: str | None = None,
     ) -> Task:
-        if not objective or not owner or not stop_condition:
-            raise ValueError(
-                "objective, owner, and stop_condition are required boundaries"
-            )
         if task_id is None:
             task_id = f"task-{len(self.tasks) + 1:04d}"
         if task_id in self.tasks:
             raise ValueError(f"task id already exists: {task_id}")
         task = Task(
             id=task_id,
-            objective=objective,
-            scope=scope,
-            owner=owner,
-            stop_condition=stop_condition,
+            objective=require_boundary("objective", objective),
+            scope=require_boundary("scope", scope),
+            owner=require_boundary("owner", owner),
+            stop_condition=require_boundary("stop_condition", stop_condition),
             evidence_refs=list(evidence_refs or []),
         )
         self.ledger.append(
@@ -160,13 +160,17 @@ class WorkflowEngine:
         if status not in EvidenceStatus.ALL:
             raise InvalidTransition(f"unknown evidence status: {status}")
         task = self._require_task(task_id)
+        new_refs = list(evidence_refs or [])
         event = self.ledger.append(
             "task.evidence_status.set",
-            {"task_id": task_id, "status": status},
+            {
+                "task_id": task_id,
+                "status": status,
+                "evidence_refs_added": new_refs,
+            },
         )
         task.evidence_status = status
-        if evidence_refs:
-            task.evidence_refs.extend(evidence_refs)
+        task.evidence_refs.extend(new_refs)
         task.updated_at = event.timestamp
         return task
 
@@ -220,18 +224,21 @@ class WorkflowEngine:
         rationale: str = "",
         evidence_refs: list[str] | None = None,
     ) -> ReviewOutcome:
-        """Record a human review decision. Records only — executes nothing.
+        """Record an operator-labeled review decision. Records only.
 
-        decided_by must be a human operator label. An actor named
-        'apollyon' is rejected: the engine cannot approve its own work.
-        The label is recorded, not authenticated.
+        decided_by must be an operator label that is not the engine's own
+        reserved name 'apollyon': the engine cannot approve or reject its
+        own recommendations. The label is recorded, not authenticated —
+        this is operator-labeled review recording, without authenticated
+        authority. Approval executes nothing.
         """
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be 'approved' or 'rejected'")
         if not decided_by or decided_by.strip().lower() == APOLLYON_ACTOR:
             raise AuthorityError(
-                "review decisions require a human operator; "
-                "the engine cannot approve or reject its own recommendations"
+                "review decisions require an operator label other than the "
+                "engine's reserved name; the engine cannot approve or reject "
+                "its own recommendations"
             )
         rec = self.recommendations.get(recommendation_id)
         if rec is None:

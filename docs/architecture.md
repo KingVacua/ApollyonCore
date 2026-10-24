@@ -19,12 +19,12 @@ APR-MCLL-001) is untouched and independent.
 ## Authority model
 
 ```
-apollyon (engine)          human operator (label, e.g. "Vacua")
+apollyon (engine)          operator label (recorded, not authenticated)
    |                              |
    | create task                  |
    | advance lifecycle            |
    | set evidence status          |
-   | submit recommendation ---->  review (approve/reject)
+   | submit recommendation ---->  record decision (approve/reject)
    |                              |  recorded in ledger
    X cannot decide own rec        X decision executes nothing
 ```
@@ -39,9 +39,9 @@ apollyon (engine)          human operator (label, e.g. "Vacua")
 |---|---|---|
 | task.created | id, objective, scope, owner, stop_condition, evidence_refs | engine |
 | task.lifecycle.transition | task_id, from, to | engine |
-| task.evidence_status.set | task_id, status | engine |
+| task.evidence_status.set | task_id, status, evidence_refs_added | engine |
 | recommendation.submitted | id, task_id, summary, proposed_action, evidence_refs, submitted_by | engine |
-| review.recorded | recommendation_id, decision, decided_by, rationale, evidence_refs | engine, on behalf of human |
+| review.recorded | recommendation_id, decision, decided_by, rationale, evidence_refs | engine, on behalf of an operator label |
 
 ## Ledger integrity
 

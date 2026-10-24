@@ -15,8 +15,8 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="apollyon",
         description="Apollyon governed workflow engine v0.1 (local, "
-                    "recommendation-only; human decisions recorded, "
-                    "nothing executed).",
+                    "recommendation-only; operator-labeled review "
+                    "decisions recorded, nothing executed).",
     )
     parser.add_argument(
         "--ledger",
@@ -30,7 +30,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     task_new = task_sub.add_parser("create", help="create a governed task")
     task_new.add_argument("--objective", required=True)
-    task_new.add_argument("--scope", default="")
+    task_new.add_argument("--scope", required=True)
     task_new.add_argument("--owner", required=True)
     task_new.add_argument("--stop", required=True, dest="stop_condition")
     task_new.add_argument("--evidence-ref", action="append", default=[])

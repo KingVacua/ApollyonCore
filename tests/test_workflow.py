@@ -2,8 +2,8 @@
 
 Assistant-authored tests for the v0.1 build (Perplexity Computer session,
 2026-10-24). They exercise the documented boundaries: lifecycle vs status
-separation, human-only review decisions, persistence via ledger replay,
-and tamper detection.
+separation, operator-labeled review recording (labels are not
+authentication), persistence via ledger replay, and tamper detection.
 """
 import json
 import tempfile
@@ -49,6 +49,18 @@ class TaskBoundaryTests(unittest.TestCase):
             self.engine.create_task(
                 objective="", scope="", owner="", stop_condition=""
             )
+
+    def test_each_blank_boundary_rejected_independently(self):
+        valid = dict(
+            objective="o", scope="s", owner="Vacua",
+            stop_condition="done",
+        )
+        for field in ["objective", "scope", "owner", "stop_condition"]:
+            for blank in ["", "   "]:
+                with self.subTest(boundary=field, value=blank):
+                    params = dict(valid, **{field: blank})
+                    with self.assertRaises(ValueError):
+                        self.engine.create_task(**params)
 
     def test_duplicate_task_id_rejected(self):
         make_task(self.engine, task_id="task-0001")
@@ -214,6 +226,22 @@ class PersistenceTests(unittest.TestCase):
         self.assertEqual(reopened.recommendations[rec.id].decision, "approved")
         self.assertEqual(len(reopened.reviews), 1)
 
+    def test_evidence_refs_persist_across_reopen(self):
+        engine = make_engine(self.path)
+        task = make_task(engine)
+        engine.set_evidence_status(
+            task.id, EvidenceStatus.REPORTED,
+            evidence_refs=["ref://a", "ref://b"],
+        )
+        before = engine.tasks[task.id]
+
+        reopened = make_engine(self.path)
+        after = reopened.tasks[task.id]
+        self.assertEqual(after.evidence_status, EvidenceStatus.REPORTED)
+        self.assertEqual(after.evidence_refs, before.evidence_refs)
+        self.assertIn("ref://a", after.evidence_refs)
+        self.assertIn("ref://b", after.evidence_refs)
+
     def test_tampered_ledger_detected(self):
         engine = make_engine(self.path)
         make_task(engine)
@@ -231,6 +259,16 @@ class PersistenceTests(unittest.TestCase):
         ledger = Ledger(self.path)
         ledger.verify()
         self.assertEqual(len(ledger), 1)
+
+    def test_truncation_detected_by_verify(self):
+        engine = make_engine(self.path)
+        make_task(engine)
+        make_task(engine)
+        ledger = Ledger(self.path)  # instance loaded before truncation
+        lines = Path(self.path).read_text().strip().splitlines()
+        Path(self.path).write_text("\n".join(lines[:-1]) + "\n")
+        with self.assertRaises(ValueError):
+            ledger.verify()  # cache head no longer matches disk
 
 
 class OneVoiceTests(unittest.TestCase):

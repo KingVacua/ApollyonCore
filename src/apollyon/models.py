@@ -18,6 +18,15 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def require_boundary(name: str, value: str) -> str:
+    """A task boundary must be a meaningful, non-blank string."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(
+            f"{name} is a required task boundary; it cannot be blank"
+        )
+    return value.strip()
+
+
 class Lifecycle:
     """Workflow lifecycle states and allowed transitions.
 
@@ -56,10 +65,15 @@ class Lifecycle:
 class EvidenceStatus:
     """Readiness of a claim — separate from lifecycle state.
 
+    These are *assigned* status claims recorded in the ledger, not
+    outcomes this engine independently verifies. 'verified' and
+    'deployed' mean an operator recorded that a test or review claimed
+    so; the engine does not check.
+
     proposed    design or intent only, nothing built
     reported    an assistant/worker reported the work done (unverified)
-    verified    a test or review demonstrated the outcome
-    deployed    verified and installed in a live environment
+    verified    an operator recorded that a test or review demonstrated it
+    deployed    an operator recorded that it is installed in a live environment
     uncertain   evidence is incomplete or contradictory
     conflict    evidence disagrees; route to correction, do not promote
     """
@@ -103,10 +117,11 @@ class Task:
 
 @dataclass
 class Recommendation:
-    """Apollyon's proposal for human review. Carries no execution power.
+    """Apollyon's proposal for operator review. Carries no execution power.
 
     All recommendations are issued under the single outward voice
-    'apollyon'. The engine cannot set a decision on its own submissions.
+    'apollyon'. The engine cannot set a decision on its own submissions;
+    review recording is operator-labeled and unauthenticated.
     """
 
     id: str
@@ -125,10 +140,13 @@ class Recommendation:
 
 @dataclass
 class ReviewOutcome:
-    """Record of a human decision on a recommendation.
+    """Record of an operator-labeled review decision on a recommendation.
 
-    Recording an approval is a ledger entry only. It never triggers
-    execution — there is no execution path in this package.
+    The decided_by label is recorded, not authenticated. This engine
+    blocks its own reserved actor name; it cannot establish that any
+    reviewer is human. Recording an approval is a ledger entry only. It
+    never triggers execution — there is no execution path in this
+    package.
     """
 
     recommendation_id: str

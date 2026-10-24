@@ -147,10 +147,23 @@ class Ledger:
         return len(self._events)
 
     def verify(self) -> bool:
-        """Re-verify the on-disk chain. Raises ValueError on tampering."""
-        saved = self._events
-        self._load()  # re-reads and verifies from disk
-        self._events = saved if len(saved) >= len(self._events) else self._events
+        """Re-verify the on-disk chain and detect external modification.
+
+        Reloads and verifies the chain from disk. Raises ValueError on
+        tampering or on any on-disk change (including truncation or
+        external appends) since this ledger was loaded — the caller must
+        reload state rather than continue appending from stale cache.
+        """
+        cached_len = len(self._events)
+        cached_head = self._events[-1].event_hash if self._events else ""
+        self._load()  # re-reads and verifies the chain from disk
+        disk_len = len(self._events)
+        disk_head = self._events[-1].event_hash if self._events else ""
+        if (cached_len, cached_head) != (disk_len, disk_head):
+            raise ValueError(
+                "ledger changed on disk since load (truncated or externally "
+                "appended); reload state before further appends"
+            )
         return True
 
     def events(self) -> list[Event]:

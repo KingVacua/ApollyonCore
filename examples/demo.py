@@ -1,4 +1,9 @@
-"""End-to-end demo: no model key, no network, no external services.
+"""End-to-end demo — fully synthetic. No model key, no network, no services.
+
+Everything below is fictional fixture data: the task, the evidence
+references, and the operator label 'DemoOperator'. Nothing in this demo
+establishes a real approval, policy, capability readiness, or any
+approval by any real person.
 
 Run:  python examples/demo.py
 """
@@ -12,17 +17,20 @@ from apollyon.workflow import APOLLYON_ACTOR, WorkflowEngine
 
 
 def main() -> None:
+    print("DEMO — synthetic data only. Establishes no real approval, "
+          "policy, or capability readiness.\n")
+
     with tempfile.TemporaryDirectory() as tmp:
         ledger = Path(tmp) / "ledger.jsonl"
 
-        print("== create task ==")
+        print("== create task (fictional fixture) ==")
         engine = WorkflowEngine(str(ledger))
         task = engine.create_task(
-            objective="Publish the capability register v0.2",
-            scope="docs only; no runtime changes",
-            owner="Vacua",
-            stop_condition="Register reviewed by Vacua or 2 review cycles pass",
-            evidence_refs=["docs/capability-register-v0.1"],
+            objective="[demo-fixture] Prepare fictional demo register v0.2",
+            scope="[demo-fixture] demo docs only; no runtime changes",
+            owner="DemoOperator",
+            stop_condition="[demo-fixture] demo ends",
+            evidence_refs=["fixture://demo/evidence-001"],
         )
         print(f"created {task.id} lifecycle={task.lifecycle} "
               f"status={task.evidence_status}")
@@ -40,24 +48,24 @@ def main() -> None:
         print("\n== submit recommendation (apollyon voice) ==")
         rec = engine.submit_recommendation(
             task.id,
-            summary="Promote QCore anomaly-detection lane to 'close' in "
-                    "the register",
-            proposed_action="Edit docs/capability-register-v0.1, section "
-                            "QCore: readiness close -> ready",
-            evidence_refs=["docs/session-mesh/MCLL-v0.1.md"],
+            summary="[demo-fixture] Mark fictional demo item as reviewed",
+            proposed_action="[demo-fixture] edit the demo register section",
+            evidence_refs=["fixture://demo/evidence-002"],
         )
         print(f"submitted {rec.id} decision={rec.decision}")
 
         print("\n== engine cannot approve its own recommendation ==")
         try:
-            engine.record_review(rec.id, "approved", decided_by=APOLLYON_ACTOR)
+            engine.record_review(rec.id, "approved",
+                                 decided_by=APOLLYON_ACTOR)
         except AuthorityError as exc:
             print(f"blocked as designed: {exc}")
 
-        print("\n== human records the decision ==")
+        print("\n== operator records the decision (label, not "
+              "authentication) ==")
         outcome = engine.record_review(
-            rec.id, "approved", decided_by="Vacua",
-            rationale="Evidence verified against MCLL ledger",
+            rec.id, "approved", decided_by="DemoOperator",
+            rationale="[demo-fixture] fixture evidence only",
         )
         print(f"{outcome.decision} by {outcome.decided_by} "
               f"(recorded; nothing executed)")
@@ -70,12 +78,20 @@ def main() -> None:
               f"status={task2.evidence_status} decision={rec2.decision}")
 
         print("\n== evidence status is independent of lifecycle ==")
-        task2 = engine2.set_evidence_status(task.id, "verified")
+        task2 = engine2.set_evidence_status(
+            task.id, "verified",
+            evidence_refs=["fixture://demo/evidence-003"],
+        )
         print(f"evidence_status={task2.evidence_status} "
               f"(lifecycle still {task2.lifecycle})")
 
         engine2.ledger.verify()
         print("\nledger chain verified. demo complete.")
+
+        print("\nReminder: this demo recorded a fictional operator's "
+              "label on fixture evidence. It demonstrates engine "
+              "mechanics only — no real approval, policy, or capability "
+              "readiness.")
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ and future AI/tool integrations.
 ## Workflow kernel v0.1 (implemented)
 
 A governed task engine with a strict authority split: **Apollyon
-recommends, humans decide, nothing executes.**
+recommends, operators record decisions, nothing executes.**
 
 - Tasks carry explicit boundaries: objective, scope, owner, stop
   condition, evidence references.
@@ -25,7 +25,8 @@ recommends, humans decide, nothing executes.**
   maintenance → closed | stopped) is separate from evidence status
   (proposed / reported / verified / deployed / uncertain / conflict).
 - Recommendations are submitted under one outward voice (`apollyon`) and
-  stay pending until a human records a review decision.
+  stay pending until an operator records a review decision (an
+  operator-labeled entry, not authenticated authority).
 - The engine cannot approve its own recommendations; decisions are
   append-only; approving records a decision but executes nothing.
 - All state lives in an append-only, hash-chained JSONL ledger that is
@@ -71,6 +72,6 @@ examples/demo.py       runnable end-to-end demo
 - No execution path exists in this package by design. Protected
   operational changes belong to a separate authority (SEEL — proposed,
   not installed).
-- No permanent hosted Apollyon runtime exists as of this build.
+- This build neither deploys nor verifies a permanent Apollyon runtime.
 
 See `docs/scope.md` for the full implemented / proposed / deferred split.
