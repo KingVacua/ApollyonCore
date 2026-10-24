@@ -270,6 +270,28 @@ class PersistenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ledger.verify()  # cache head no longer matches disk
 
+    def test_repeated_verification_still_fails_after_truncation(self):
+        engine = make_engine(self.path)
+        make_task(engine)
+        make_task(engine)
+        ledger = Ledger(self.path)
+        lines = Path(self.path).read_text().strip().splitlines()
+        Path(self.path).write_text("\n".join(lines[:-1]) + "\n")
+        for _ in range(2):
+            with self.assertRaises(ValueError):
+                ledger.verify()  # cache is never replaced by a failed check
+
+    def test_append_fails_after_truncation_without_changing_file(self):
+        engine = make_engine(self.path)
+        make_task(engine)
+        make_task(engine)
+        lines = Path(self.path).read_text().strip().splitlines()
+        Path(self.path).write_text("\n".join(lines[:-1]) + "\n")
+        before = Path(self.path).read_text()
+        with self.assertRaises(ValueError):
+            make_task(engine)  # append must detect the on-disk change
+        self.assertEqual(Path(self.path).read_text(), before)
+
 
 class OneVoiceTests(unittest.TestCase):
     def test_all_recommendations_share_apollyon_voice(self):

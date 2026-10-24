@@ -27,7 +27,8 @@ recommends, operators record decisions, nothing executes.**
 - Recommendations are submitted under one outward voice (`apollyon`) and
   stay pending until an operator records a review decision (an
   operator-labeled entry, not authenticated authority).
-- The engine cannot approve its own recommendations; decisions are
+- Review recording rejects the engine's own reserved `apollyon` label —
+  a label check only, not authenticated authority. Decisions are
   append-only; approving records a decision but executes nothing.
 - All state lives in an append-only, hash-chained JSONL ledger that is
   verified on load and rebuilt by replay.

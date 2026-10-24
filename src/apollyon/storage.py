@@ -58,15 +58,19 @@ class Ledger:
     # -- construction ------------------------------------------------
 
     def _load(self) -> None:
-        self._events = []
-        if not self.path.exists():
-            return
-        for line in self.path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            self._events.append(self._parse_line(line))
-        self._verify_chain()
+        self._events = self._read_disk()
+
+    def _read_disk(self) -> list[Event]:
+        """Parse and verify the on-disk chain WITHOUT touching the cache."""
+        events: list[Event] = []
+        if self.path.exists():
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                events.append(self._parse_line(line))
+        self._verify_chain(events)
+        return events
 
     @staticmethod
     def _parse_line(line: str) -> Event:
@@ -80,9 +84,9 @@ class Ledger:
             event_hash=data["event_hash"],
         )
 
-    def _verify_chain(self) -> None:
+    def _verify_chain(self, events: list[Event]) -> None:
         prev = ""
-        for i, event in enumerate(self._events):
+        for i, event in enumerate(events):
             if event.seq != i:
                 raise ValueError(
                     f"ledger sequence broken at event {event.seq} "
@@ -117,7 +121,24 @@ class Ledger:
 
     # -- writes --------------------------------------------------------
 
+    def _check_disk_agreement(self) -> None:
+        """Raise if the on-disk ledger no longer matches the loaded cache.
+
+        Truncation or external appends since load make further appends
+        unsafe; the caller must build a fresh engine from the file.
+        """
+        disk = self._read_disk()
+        cached_head = self._events[-1].event_hash if self._events else ""
+        disk_head = disk[-1].event_hash if disk else ""
+        if (len(self._events), cached_head) != (len(disk), disk_head):
+            raise ValueError(
+                "ledger changed on disk since load (truncated or externally "
+                "appended); build a fresh engine from the file before "
+                "further appends"
+            )
+
     def append(self, kind: str, payload: dict[str, Any]) -> Event:
+        self._check_disk_agreement()
         if self._events:
             prev = self._events[-1].event_hash
             seq = self._events[-1].seq + 1
@@ -147,22 +168,23 @@ class Ledger:
         return len(self._events)
 
     def verify(self) -> bool:
-        """Re-verify the on-disk chain and detect external modification.
+        """Re-verify the on-disk chain without replacing cached state.
 
-        Reloads and verifies the chain from disk. Raises ValueError on
-        tampering or on any on-disk change (including truncation or
-        external appends) since this ledger was loaded — the caller must
-        reload state rather than continue appending from stale cache.
+        Validates the disk chain into a temporary list and compares it to
+        the loaded cache. Raises ValueError on tampering or on any on-disk
+        change (including truncation or external appends) since this
+        ledger was loaded. The cache is never replaced here, so a failed
+        check fails again on every later attempt until a fresh engine is
+        built from the file.
         """
-        cached_len = len(self._events)
+        disk = self._read_disk()
         cached_head = self._events[-1].event_hash if self._events else ""
-        self._load()  # re-reads and verifies the chain from disk
-        disk_len = len(self._events)
-        disk_head = self._events[-1].event_hash if self._events else ""
-        if (cached_len, cached_head) != (disk_len, disk_head):
+        disk_head = disk[-1].event_hash if disk else ""
+        if (len(self._events), cached_head) != (len(disk), disk_head):
             raise ValueError(
                 "ledger changed on disk since load (truncated or externally "
-                "appended); reload state before further appends"
+                "appended); build a fresh engine from the file before "
+                "further appends"
             )
         return True
 

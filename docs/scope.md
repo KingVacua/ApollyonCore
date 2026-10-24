@@ -15,12 +15,12 @@ approves them.
   uncertain, conflict) kept **separate** from lifecycle state.
 - Recommendations submitted under a single outward voice (`apollyon`),
   always pending operator review.
-- Review decisions recorded under an operator label that is not the
-  engine's reserved name; labels are recorded, not authenticated. The
-  engine cannot approve or reject its own recommendations; decisions
-  are append-only.
+- Review decisions recorded under an operator label; review recording
+  rejects the reserved `apollyon` label — a label check only, not
+  authenticated authority. Decisions are append-only.
 - Append-only, hash-chained JSONL ledger; state rebuilt by replay;
-  tampered or unsequenced files are detected and rejected.
+  tampered, unsequenced, truncated, or externally modified files are
+  detected and rejected, including at append time.
 - CLI (`apollyon task|recommend|review|ledger`) and a demo that runs with
   no model key, no network, and no external services.
 - Standard-library test suite and GitHub Actions CI.
@@ -48,15 +48,18 @@ approves them.
 - A permanent hosted runtime for Apollyon: this change neither deploys
   nor verifies a permanent runtime.
 
-## Alignment with the Apollyon constitution
+## Alignment with the Apollyon constitution (partial, by design)
 
-This kernel is consistent with the constitutional boundaries recorded in
-the Apollyon Finalization Brief: no silent mutation (all state changes are
-ledger events), no unverified self-promotion (the engine cannot decide
-its own recommendations), conflict kept out of stable state by design
-(`conflict` status exists to route to correction), and no action against
-protected state (no execution path exists). Canonical promotion beyond
-this local ledger (Ap-Con + Recordkeeper path) remains a proposal.
+This kernel does not enforce the constitution — it is consistent with some
+of its boundaries as a matter of structure: no silent mutation (all state
+changes are ledger events), and review recording rejects the engine's own
+reserved `apollyon` label. That rejection is a label check only: it does
+not authenticate authority or prevent another operator label from being
+supplied. Conflict quarantine, canonical promotion (Ap-Con + Recordkeeper
+path), and independent enforcement are **not implemented in this slice**
+— the `conflict` status is an assigned label that nothing prevents an
+operator from overwriting, and approving a recommendation remains a
+ledger entry with no execution path.
 
 ## Deferred
 

@@ -4,9 +4,10 @@ Authority model (v0.1) — operator-labeled review recording, without
 authenticated authority:
 - The engine, acting as 'apollyon', creates tasks, moves lifecycle state,
   sets evidence status, and submits recommendations.
-- Review decisions are recorded under an operator label that is not
-  'apollyon'. The engine blocks only its own reserved name; it cannot
-  establish that a reviewer is human or authenticate any operator.
+- Review decisions are recorded under an operator label. Review
+  recording rejects the engine's own reserved name — a label check
+  only, not authenticated authority: it does not establish that a
+  reviewer is human or authenticate any operator.
 - Approving a recommendation records the decision in the ledger. It does
   not execute anything. This package has no execution path by design;
   protected operational changes belong to a separate authority (SEEL
@@ -226,11 +227,11 @@ class WorkflowEngine:
     ) -> ReviewOutcome:
         """Record an operator-labeled review decision. Records only.
 
-        decided_by must be an operator label that is not the engine's own
-        reserved name 'apollyon': the engine cannot approve or reject its
-        own recommendations. The label is recorded, not authenticated —
-        this is operator-labeled review recording, without authenticated
-        authority. Approval executes nothing.
+        decided_by must be an operator label other than the engine's own
+        reserved name 'apollyon'. This is a label check only — it does
+        not authenticate authority or prevent another label from being
+        supplied. The label is recorded, not authenticated. Approval
+        executes nothing.
         """
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be 'approved' or 'rejected'")
