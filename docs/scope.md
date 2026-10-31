@@ -9,7 +9,9 @@ The notes below were aligned to branch
 `apollyon/ledger-checkpoint-and-board-export` on 2026-10-25. They do not
 replace the constitution and they are not a deployment.
 
-## Implemented (tested)
+This branch has no recorded CI run. Do not read the list below as tested.
+
+## Implemented on the branch
 
 - Governed task records with explicit boundaries: objective, scope, owner,
   stop condition, evidence references.
@@ -42,8 +44,8 @@ replace the constitution and they are not a deployment.
 - CLI (`apollyon task|recommend|review|ledger`) and a demo that runs with
   no model key, no network, and no external services. The CLI does not
   yet expose `ingest_inheritance`.
-- Standard-library test suite and GitHub Actions CI. This branch has not
-  been independently verified by a recorded CI run in this note.
+- A standard-library test suite and a GitHub Actions workflow exist in
+  the repository. Neither has a recorded pass for this branch.
 
 ## Explicitly not implemented (by design)
 
@@ -67,6 +69,8 @@ replace the constitution and they are not a deployment.
 - A stricter rule that would refuse `verified` and `deployed` with no
   evidence references. That rule is not in this branch, because the
   existing status test still allows those labels.
+- A pull-request check that rejects the heading "Implemented (tested)"
+  until a recorded run exists. Drafted in session. Not added.
 
 ## Alignment with the Apollyon constitution (partial, by design)
 
