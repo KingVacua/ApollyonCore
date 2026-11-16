@@ -1,23 +1,16 @@
 """Workflow engine: governed task lifecycle with operator-labeled review.
 
-Authority model (v0.1) — operator-labeled review recording, without
-authenticated authority:
-- The engine, acting as 'apollyon', creates tasks, moves lifecycle state,
-  sets evidence status, and submits recommendations.
-- Review decisions are recorded under an operator label. Review
-  recording rejects the engine's own reserved name — a label check
-  only, not authenticated authority: it does not establish that a
-  reviewer is human or authenticate any operator.
-- Approving a recommendation records the decision in the ledger. It does
-  not execute anything. This package has no execution path by design;
-  protected operational changes belong to a separate authority (SEEL
-  proposal, uninstalled).
+Authority model (v0.1). Approving a recommendation records a decision.
+It does not execute anything. A verified or deployed label with no
+evidence refs is recorded and also marked unwitnessed. That mark is
+not a block.
 """
 from __future__ import annotations
 
 from dataclasses import asdict
 from typing import Any
 
+from apollyon.inheritance import judge
 from apollyon.models import (
     AuthorityError,
     EvidenceStatus,
@@ -43,8 +36,6 @@ class WorkflowEngine:
         self.recommendations: dict[str, Recommendation] = {}
         self.reviews: list[ReviewOutcome] = []
         self._replay()
-
-    # -- state rebuild -------------------------------------------------
 
     def _replay(self) -> None:
         for event in self.ledger.events():
@@ -75,6 +66,12 @@ class WorkflowEngine:
             task.evidence_status = payload["status"]
             task.evidence_refs.extend(payload.get("evidence_refs_added", []))
             task.updated_at = timestamp
+        elif kind in {"status.unwitnessed", "inheritance.quarantined"}:
+            return
+        elif kind == "inheritance.accepted":
+            task = self.tasks[payload["task_id"]]
+            task.evidence_refs.extend(payload.get("evidence_refs", []))
+            task.updated_at = timestamp
         elif kind == "recommendation.submitted":
             self.recommendations[payload["id"]] = Recommendation(
                 id=payload["id"],
@@ -102,8 +99,6 @@ class WorkflowEngine:
             )
         else:
             raise ValueError(f"unknown ledger event kind: {kind}")
-
-    # -- tasks ----------------------------------------------------------
 
     def create_task(
         self,
@@ -161,6 +156,13 @@ class WorkflowEngine:
         if status not in EvidenceStatus.ALL:
             raise InvalidTransition(f"unknown evidence status: {status}")
         task = self._require_task(task_id)
+        if (
+            task.evidence_status == EvidenceStatus.CONFLICT
+            and status != EvidenceStatus.CONFLICT
+        ):
+            raise InvalidTransition(
+                "conflict is sticky; a rogue status cannot overwrite it"
+            )
         new_refs = list(evidence_refs or [])
         event = self.ledger.append(
             "task.evidence_status.set",
@@ -173,9 +175,35 @@ class WorkflowEngine:
         task.evidence_status = status
         task.evidence_refs.extend(new_refs)
         task.updated_at = event.timestamp
+        if status in {EvidenceStatus.VERIFIED, EvidenceStatus.DEPLOYED} and not task.evidence_refs:
+            self.ledger.append(
+                "status.unwitnessed",
+                {"task_id": task_id, "status": status},
+            )
         return task
 
-    # -- recommendations --------------------------------------------------
+    def ingest_inheritance(self, task_id: str, record: dict | None) -> dict:
+        """Record a worthy inheritance or quarantine it. Executes nothing."""
+        self._require_task(task_id)
+        record = record or {}
+        decision = judge(record)
+        accepted = decision["disposition"] == "ACCEPT"
+        payload = {
+            "task_id": task_id,
+            "source_ref": str(record.get("source_ref", "")),
+            "claim": str(record.get("claim", "")),
+            "disposition": decision["disposition"],
+            "reasons": decision["reasons"],
+            "evidence_refs": list(record.get("evidence_refs") or []),
+        }
+        kind = "inheritance.accepted" if accepted else "inheritance.quarantined"
+        event = self.ledger.append(kind, payload)
+        if accepted:
+            task = self.tasks[task_id]
+            task.evidence_refs.extend(payload["evidence_refs"])
+            task.updated_at = event.timestamp
+        decision["event_kind"] = kind
+        return decision
 
     def submit_recommendation(
         self,
@@ -184,11 +212,6 @@ class WorkflowEngine:
         proposed_action: str,
         evidence_refs: list[str] | None = None,
     ) -> Recommendation:
-        """Submit a recommendation under the single outward voice.
-
-        Only the engine actor may submit, and the engine can never decide
-        its own recommendation. There is no path from here to execution.
-        """
         self._require_task(task_id)
         rec_id = f"rec-{len(self.recommendations) + 1:04d}"
         rec = Recommendation(
@@ -215,8 +238,6 @@ class WorkflowEngine:
         self.recommendations[rec.id] = rec
         return rec
 
-    # -- review -----------------------------------------------------------
-
     def record_review(
         self,
         recommendation_id: str,
@@ -225,14 +246,6 @@ class WorkflowEngine:
         rationale: str = "",
         evidence_refs: list[str] | None = None,
     ) -> ReviewOutcome:
-        """Record an operator-labeled review decision. Records only.
-
-        decided_by must be an operator label other than the engine's own
-        reserved name 'apollyon'. This is a label check only — it does
-        not authenticate authority or prevent another label from being
-        supplied. The label is recorded, not authenticated. Approval
-        executes nothing.
-        """
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be 'approved' or 'rejected'")
         if not decided_by or decided_by.strip().lower() == APOLLYON_ACTOR:
@@ -270,8 +283,6 @@ class WorkflowEngine:
         rec.decision = decision
         self.reviews.append(outcome)
         return outcome
-
-    # -- helpers ------------------------------------------------------------
 
     def _require_task(self, task_id: str) -> Task:
         task = self.tasks.get(task_id)

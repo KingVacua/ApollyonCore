@@ -4,6 +4,10 @@ This is a local tamper-evident record, not tamper-proof evidence: an
 operator with file access can rewrite history, and the chain only helps
 detect accidental corruption or unrecorded edits. Independent host-level
 enforcement (SEEL) remains a proposal, not an installed control.
+
+A sidecar checkpoint records the chain head after each append. A later
+load detects a shorter or rewritten chain if that sidecar remains.
+Deleting the sidecar and the ledger together is not detectable here.
 """
 from __future__ import annotations
 
@@ -55,6 +59,10 @@ class Ledger:
         self._events: list[Event] = []
         self._load()
 
+    @property
+    def checkpoint_path(self) -> Path:
+        return self.path.with_name(self.path.name + ".checkpoint.json")
+
     # -- construction ------------------------------------------------
 
     def _load(self) -> None:
@@ -70,6 +78,7 @@ class Ledger:
                     continue
                 events.append(self._parse_line(line))
         self._verify_chain(events)
+        self._verify_checkpoint(events)
         return events
 
     @staticmethod
@@ -104,6 +113,54 @@ class Ledger:
                     "unrecorded modification detected"
                 )
             prev = event.event_hash
+
+    def _read_checkpoint(self) -> dict[str, Any] | None:
+        if not self.checkpoint_path.exists():
+            return None
+        return json.loads(self.checkpoint_path.read_text(encoding="utf-8"))
+
+    def _verify_checkpoint(self, events: list[Event]) -> None:
+        checkpoint = self._read_checkpoint()
+        if checkpoint is None:
+            return
+        head_hash = events[-1].event_hash if events else ""
+        head_seq = events[-1].seq if events else -1
+        if (
+            checkpoint.get("length") != len(events)
+            or checkpoint.get("head_hash") != head_hash
+            or checkpoint.get("head_seq") != head_seq
+        ):
+            raise ValueError(
+                "ledger checkpoint does not match the chain; trailing "
+                "deletion or rewrite detected"
+            )
+
+    def checkpoint_status(self) -> dict[str, Any]:
+        checkpoint = self._read_checkpoint()
+        if checkpoint is None:
+            return {"present": False, "matches_loaded_chain": False}
+        return {
+            "present": True,
+            "matches_loaded_chain": True,
+            "length": checkpoint.get("length"),
+            "head_seq": checkpoint.get("head_seq"),
+            "head_hash": checkpoint.get("head_hash"),
+        }
+
+    def _write_checkpoint(self) -> None:
+        if not self._events:
+            return
+        head = self._events[-1]
+        body = {
+            "head_hash": head.event_hash,
+            "head_seq": head.seq,
+            "length": len(self._events),
+            "note": "Local sidecar only. Not a SEEL anchor.",
+        }
+        self.checkpoint_path.write_text(
+            json.dumps(body, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
 
     @staticmethod
     def _compute_hash(event: Event) -> str:
@@ -157,6 +214,7 @@ class Ledger:
         with self.path.open("a", encoding="utf-8") as handle:
             handle.write(event.to_line() + "\n")
         self._events.append(event)
+        self._write_checkpoint()
         return event
 
     # -- reads ---------------------------------------------------------
