@@ -2,8 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/apollyon-timeline]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -22,3 +25,27 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run demo (no network, no keys)
         run: python examples/demo.py
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TIMELINE_DEPLOY_ENABLED == 'true'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: timeline-production
+    concurrency:
+      group: timeline-production
+      cancel-in-progress: false
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_TIMELINE_SERVICE_ID }}
+    steps:
+      - name: Request deployment of tested commit
+        run: |
+          set -euo pipefail
+          : "${RENDER_API_KEY:?Set the Render API key in timeline-production}"
+          [[ "$RENDER_SERVICE_ID" =~ ^srv-[a-z0-9]+$ ]]
+          payload=$(jq -nc --arg sha "$GITHUB_SHA" '{commitId:$sha}')
+          curl --fail --silent --show-error --max-time 30 --output /dev/null \
+            --request POST --header "Authorization: Bearer $RENDER_API_KEY" \
+            --header 'Content-Type: application/json' --data "$payload" \
+            "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys"
