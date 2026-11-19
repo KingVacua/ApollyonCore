@@ -26,9 +26,27 @@ jobs:
       - name: Run demo (no network, no keys)
         run: python examples/demo.py
 
+  timeline-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.56.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Serve timeline and run browser smoke test
+        run: |
+          set -euo pipefail
+          python -m http.server 8765 --bind 127.0.0.1 --directory timeline &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8765/ --output /dev/null
+          python timeline/smoke.py
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TIMELINE_DEPLOY_ENABLED == 'true'
-    needs: test
+    needs: [test, timeline-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: timeline-production
