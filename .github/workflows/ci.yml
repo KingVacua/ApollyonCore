@@ -34,15 +34,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install playwright==1.56.0
-      - run: python -m playwright install --with-deps chromium
-      - name: Serve timeline and run browser smoke test
+      - name: Install Playwright
+        shell: bash
         run: |
           set -euo pipefail
-          python -m http.server 8765 --bind 127.0.0.1 --directory timeline &
-          trap 'kill "$!" 2>/dev/null || true' EXIT
-          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent --show-error http://127.0.0.1:8765/ --output /dev/null
-          python timeline/smoke.py
+          mkdir -p smoke-artifacts
+          python -m pip install playwright==1.56.0 2>&1 | tee smoke-artifacts/install.log
+      - name: Install Chromium and system dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m playwright install --with-deps chromium 2>&1 | tee smoke-artifacts/browser-install.log
+      - name: Run authenticated Timeline browser smoke test
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -u timeline/smoke.py 2>&1 | tee smoke-artifacts/smoke.log
+      - name: Preserve smoke failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: timeline-smoke-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: smoke-artifacts/
+          if-no-files-found: warn
+          retention-days: 3
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.TIMELINE_DEPLOY_ENABLED == 'true'
