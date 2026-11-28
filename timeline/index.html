@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apollyon Timeline</title>
+<style>body{font:16px system-ui;max-width:65rem;margin:2rem auto;padding:0 1rem;background:#121827;color:#eef2ff}input,button,select{font:inherit;margin:.25rem;padding:.4rem}pre{white-space:pre-wrap}li{margin:.65rem 0;overflow-wrap:anywhere}</style>
+<h1>Apollyon Timeline</h1><p>Local browser storage. No automatic Perplexity capture. Timestamps display in Central Time.</p>
+<form id="entry"><label>Project <input id="project" required maxlength="100"></label><label>Event <select id="kind"></select></label><label>Note <input id="note" required maxlength="2000"></label><button>Log event</button></form>
+<button id="newSession">Start new session</button><button id="backup">Export JSON</button><label>Import JSON <input id="restore" type="file" accept=".json"></label>
+<p id="status" role="status"></p><label>Project <select id="filter"></select></label><label>Type <select id="type"></select></label><label>Search <input id="search" type="search"></label><label>Sort <select id="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="gap">Longest interaction gap</option><option value="project">Project A–Z</option></select></label>
+<pre id="stats"></pre><h2>History</h2><ol id="history"></ol>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), key='apollyon.timeline.v2', idle=30*60000;
+const kinds=['interaction','work','decision proposed','decision confirmed','milestone planned','milestone achieved','project start','project close','reusable gain'];
+const all=[...kinds,'session start','session end'], aliases={decision:'decision proposed',milestone:'milestone planned'};
+const time=e=>Date.parse(e.at), uuid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random();
+const format=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',dateStyle:'medium',timeStyle:'short'}), weekday=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'short'});
+function elapsed(ms){const m=Math.floor(Math.abs(ms)/60000);return `${ms<0?'-':''}${Math.floor(m/1440)}d ${Math.floor(m%1440/60)}h ${m%60}m`;}
+function normalize(input){if(!Array.isArray(input))throw Error('Expected a JSON array');return input.map(r=>{const fields=['id','at','project','session','kind','note'];if(!r||!fields.every(k=>typeof r[k]==='string')||!r.id||!r.session||!Number.isFinite(time(r))||!all.includes(aliases[r.kind]||r.kind))throw Error('Invalid event');return {...Object.fromEntries(fields.map(k=>[k,r[k]])),kind:aliases[r.kind]||r.kind};});}
+let rows=[],active=null,readFailed=false;
+try{const raw=localStorage.getItem(key);if(raw){const data=JSON.parse(raw);rows=normalize(data.rows);active=typeof data.active==='string'?data.active:null;}}catch{readFailed=true;$('status').textContent='Saved history could not be read. Existing storage will not be overwritten.';}
+function save(){if(readFailed)return;try{localStorage.setItem(key,JSON.stringify({rows,active}));$('status').textContent='Saved locally';}catch{$('status').textContent='Could not save locally. Export a backup before closing.';}}
+function add(kind,project,note){rows.push({id:uuid(),at:new Date().toISOString(),session:active,kind,project,note});}
+function start(){active=uuid();add('session start','','Tracker session started');}
+function ensure(){const last=rows.filter(e=>e.session===active).sort((a,b)=>time(a)-time(b)).at(-1);if(!last||last.kind==='session end'||Date.now()-time(last)>=idle)start();}
+function options(id,values){const el=$(id),v=el.value;el.replaceChildren(...values.map(x=>new Option(x||'All',x)));if(values.includes(v))el.value=v;}
+options('kind',kinds);options('type',['',...all]);
+function render(){const projects=[...new Set(rows.map(e=>e.project).filter(Boolean))].sort();options('filter',['',...projects]);const p=$('filter').value, scoped=rows.filter(e=>!p||e.project===p).sort((a,b)=>time(a)-time(b)), now=Date.now();
+const touches=scoped.filter(e=>e.kind==='interaction'), gaps=new Map(touches.slice(1).map((e,i)=>[e.id,time(e)-time(touches[i])]));
+const sessions=new Map();for(const e of scoped){const t=time(e);if(!sessions.has(e.session))sessions.set(e.session,[t,t]);else sessions.get(e.session)[1]=t;}
+const freq={}, sessionGaps=[];let end=null;for(const [a,b] of sessions.values()){const d=weekday.format(a);freq[d]=(freq[d]||0)+1;if(end!==null)sessionGaps.push(a<end?'overlap':elapsed(a-end));end=Math.max(end??b,b);}
+const last=scoped.filter(e=>!e.kind.startsWith('session ')).at(-1);
+const summaries=projects.filter(x=>!p||x===p).map(x=>{const a=scoped.filter(e=>e.project===x),state=a.filter(e=>['project start','project close'].includes(e.kind)).at(-1),first=a.find(e=>e.kind==='project start')||a[0],closed=state?.kind==='project close',gain=a.filter(e=>e.kind==='reusable gain').at(-1);return `${x}: ${closed?'closed':state?'active':'tracked'} · duration ${elapsed((closed?time(state):now)-time(first))} from ${first.kind==='project start'?'recorded start':'first record'}${gain?' · latest gain: '+gain.note:''}`;});
+$('stats').textContent=[`Last project touch: ${last?(now>=time(last)?elapsed(now-time(last))+' ago':'future dated'):'none'}`,`Elapsed since first recorded event: ${scoped.length?elapsed(now-time(scoped[0])):'none'}`,`Sessions: ${sessions.size} · Interactions: ${touches.length} · Milestones achieved: ${scoped.filter(e=>e.kind==='milestone achieved').length}`,`Sessions by weekday: ${Object.entries(freq).map(([d,n])=>d+' '+n).join(' · ')||'none'}`,`Recent session gaps: ${sessionGaps.slice(-10).join(' · ')||'none'}`,...summaries].join('\n');
+const q=$('search').value.toLowerCase(), k=$('type').value, s=$('sort').value;
+const visible=scoped.filter(e=>(!k||e.kind===k)&&(!q||`${e.project} ${e.note}`.toLowerCase().includes(q)));
+visible.sort((a,b)=>s==='old'?time(a)-time(b):s==='gap'?(gaps.get(b.id)??-1)-(gaps.get(a.id)??-1)||time(b)-time(a):s==='project'?a.project.localeCompare(b.project)||time(b)-time(a):time(b)-time(a));
+$('history').replaceChildren(...visible.map(e=>{const li=document.createElement('li');li.textContent=`${format.format(time(e))} CT · ${e.project||'General'} · ${e.kind} · ${e.note}${gaps.has(e.id)?' · interaction gap '+elapsed(gaps.get(e.id)):''}`;return li;}));}
+$('entry').onsubmit=e=>{e.preventDefault();const p=$('project').value.trim(),n=$('note').value.trim();if(!p||!n)return;ensure();add($('kind').value,p,n);save();render();$('note').value='';};
+$('newSession').onclick=()=>{const previous=active;ensure();if(previous&&previous===active){add('session end','','Session ended manually');start();}save();render();};
+for(const id of ['filter','type','sort','search'])$(id).oninput=render;
+$('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download='apollyon-timeline.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+$('restore').onchange=async e=>{try{const imported=normalize(JSON.parse(await e.target.files[0].text())),merged=new Map(rows.map(r=>[r.id,r]));for(const r of imported)if(!merged.has(r.id))merged.set(r.id,r);rows=[...merged.values()];save();render();}catch{$('status').textContent='Import failed; existing records were not changed.';}e.target.value='';};
+ensure();save();render();setInterval(render,60000);
+</script></html>
