@@ -7,7 +7,7 @@ name = "apollyon"
 version = "0.1.0"
 description = "Apollyon // VacuaInterval Governed Intelligence Core — workflow kernel v0.1 (local, recommendation-only)"
 requires-python = ">=3.10"
-license = { text = "Proprietary" }
+license = { text = "MIT" }
 dependencies = []
 
 [project.scripts]
