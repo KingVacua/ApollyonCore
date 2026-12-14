@@ -91,9 +91,10 @@ jobs:
           [[ "$RENDER_SERVICE_ID" =~ ^srv-[a-z0-9]+$ ]]
           payload=$(jq -nc --arg sha "$GITHUB_SHA" '{commitId:$sha}')
           # The key must not appear in the command line (argv), where another
-          # process could read it. Hand the header to curl on stdin instead.
-          printf 'header = "Authorization: Bearer %s"\n' "$RENDER_API_KEY" |
-            curl --config - --fail --silent --show-error --max-time 30 --output /dev/null \
-              --request POST \
-              --header 'Content-Type: application/json' --data "$payload" \
-              "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys"
+          # process could read it. The header reaches curl on stdin instead.
+          curl --config - --fail --silent --show-error --max-time 30 --output /dev/null \
+            --request POST \
+            --header 'Content-Type: application/json' --data "$payload" \
+            "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys" <<EOF
+          header = "Authorization: Bearer ${RENDER_API_KEY}"
+          EOF
