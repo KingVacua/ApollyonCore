@@ -8,14 +8,23 @@ on:
 permissions:
   contents: read
 
+# A pull request run cancels the older run of the same branch. A push to main
+# keeps running, because a run on main must finish before the next one starts.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       matrix:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: ${{ matrix.python-version }}
@@ -32,6 +41,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
         with:
           python-version: '3.12'
@@ -79,7 +90,10 @@ jobs:
           : "${RENDER_API_KEY:?Set the Render API key in timeline-production}"
           [[ "$RENDER_SERVICE_ID" =~ ^srv-[a-z0-9]+$ ]]
           payload=$(jq -nc --arg sha "$GITHUB_SHA" '{commitId:$sha}')
-          curl --fail --silent --show-error --max-time 30 --output /dev/null \
-            --request POST --header "Authorization: Bearer $RENDER_API_KEY" \
-            --header 'Content-Type: application/json' --data "$payload" \
-            "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys"
+          # The key must not appear in the command line (argv), where another
+          # process could read it. Hand the header to curl on stdin instead.
+          printf 'header = "Authorization: Bearer %s"\n' "$RENDER_API_KEY" |
+            curl --config - --fail --silent --show-error --max-time 30 --output /dev/null \
+              --request POST \
+              --header 'Content-Type: application/json' --data "$payload" \
+              "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys"
