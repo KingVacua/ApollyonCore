@@ -6,13 +6,30 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from apollyon.models import EvidenceStatus, InvalidTransition, AuthorityError
+from apollyon.models import (
+    AuthorityError,
+    EvidenceStatus,
+    InvalidTransition,
+    validate_identifier,
+)
 from apollyon.workflow import APOLLYON_ACTOR, DEFAULT_LEDGER_PATH, WorkflowEngine
 
 
+class _PlainArgumentParser(argparse.ArgumentParser):
+    """Print one plain error line instead of argparse usage plus exit."""
+
+    def error(self, message: str) -> None:
+        text = " ".join(str(message).splitlines()).strip()
+        if len(text) > 300:
+            text = text[:297] + "..."
+        print(f"error: {text}", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _PlainArgumentParser(
         prog="apollyon",
         description="Apollyon governed workflow engine v0.1 (local, "
                     "recommendation-only; operator-labeled review "
@@ -69,10 +86,14 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
-    args = parser.parse_args(argv)
-    engine = WorkflowEngine(args.ledger)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        code = exc.code
+        return code if isinstance(code, int) else 2
 
     try:
+        engine = WorkflowEngine(args.ledger)
         if args.command == "task":
             return _run_task(engine, args)
         if args.command == "recommend":
@@ -98,6 +119,12 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 0
         if args.command == "ledger":
+            if not Path(args.ledger).exists():
+                print(
+                    f"error: ledger file not found: {args.ledger}",
+                    file=sys.stderr,
+                )
+                return 1
             for event in engine.ledger.events():
                 print(
                     f"[{event.seq:04d}] {event.timestamp} "
@@ -107,8 +134,18 @@ def main(argv: list[str] | None = None) -> int:
                 engine.ledger.verify()
                 print("ledger chain verified")
             return 0
-    except (InvalidTransition, AuthorityError, ValueError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+    except (
+        InvalidTransition,
+        AuthorityError,
+        ValueError,
+        OSError,
+        KeyError,
+        TypeError,
+    ) as exc:
+        message = " ".join(str(exc).splitlines()).strip()
+        if not message:
+            message = exc.__class__.__name__
+        print(f"error: {message}", file=sys.stderr)
         return 1
     return 0
 
@@ -125,6 +162,7 @@ def _run_task(engine: WorkflowEngine, args: argparse.Namespace) -> int:
         print(f"created {task.id} [{task.lifecycle}]")
         return 0
     if args.task_command == "show":
+        validate_identifier("task id", args.task_id)
         task = engine.tasks.get(args.task_id)
         if task is None:
             print(f"error: unknown task: {args.task_id}", file=sys.stderr)

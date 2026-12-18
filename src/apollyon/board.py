@@ -10,6 +10,7 @@ import json
 from typing import Any
 
 from apollyon.proposed import component_record
+from apollyon.storage import atomic_write_text
 
 BINDING = "UNBOUND"
 ARTIFACT_STATUS = "NOT_FOUND"
@@ -80,8 +81,5 @@ def build_snapshot(engine: Any) -> dict[str, Any]:
 def write_snapshot(engine: Any, path: str) -> str:
     payload = build_snapshot(engine)
     text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    from pathlib import Path
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8")
+    target = atomic_write_text(path, text)
     return str(target)
