@@ -55,6 +55,28 @@ apollyon review rec-0001 --decision approved --by "Vacua" --rationale "verified"
 apollyon ledger --verify
 ```
 
+## Timeline server (local)
+
+`timeline/server.py` serves the browser-local timeline page and locks access
+with Basic auth. It binds to **`127.0.0.1` by default**; use `--host` only when
+you explicitly need another interface (for example `--host 0.0.0.0` behind a
+TLS reverse proxy). It writes no files.
+
+```bash
+TIMELINE_USER=operator TIMELINE_PASSWORD='at-least-24-characters-long' \
+  python timeline/server.py --port 8000
+# add --host 0.0.0.0 only when an explicit external bind is required
+```
+
+- `GET`/`HEAD` `/` and `/index.html` serve only the fixed `timeline/index.html`.
+- `GET /healthz` reports readiness without requiring auth or revealing the page.
+- Every other path returns a plain `404`; double-slash targets and malformed
+  requests return plain `4xx`/`5xx` text without tracebacks. Idle sockets time
+  out after one second and request threads are daemons.
+- Query parameters are ignored on `/`; there is no JSON, range, or timeline-data
+  route. Timeline events stay in browser `localStorage`, and imported JSON is
+  validated inside `try`/`catch` and rendered with `textContent`/`new Option`.
+
 ## Repository layout
 
 ```
