@@ -8,10 +8,12 @@ not a block.
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import datetime, timezone
 from typing import Any
 
 from apollyon.inheritance import judge
 from apollyon.models import (
+    MAX_TEXT_LENGTH,
     AuthorityError,
     EvidenceStatus,
     InvalidTransition,
@@ -28,12 +30,27 @@ APOLLYON_ACTOR = "apollyon"
 DEFAULT_LEDGER_PATH = "data/apollyon/ledger.jsonl"
 
 
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
 def _validate_refs(value: Any, name: str = "evidence_refs") -> list[str]:
     if value is None:
         return []
-    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+    if not isinstance(value, list):
         raise ValueError(f"{name} must be a list of strings")
-    return list(value)
+    refs: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError(f"{name} must be a list of non-empty strings")
+        if (
+            len(item) > MAX_TEXT_LENGTH
+            or not item.isascii()
+            or any(ord(char) < 32 or ord(char) == 127 for char in item)
+        ):
+            raise ValueError(f"{name} contains unsupported or too-long text")
+        refs.append(item)
+    return refs
 
 
 def _require_text(name: str, value: Any) -> str:
@@ -240,6 +257,7 @@ class WorkflowEngine:
         if task_id in self.tasks:
             raise ValueError(f"task id already exists: {task_id}")
         refs = _validate_refs(evidence_refs)
+        now = _now()
         task = Task(
             id=task_id,
             objective=require_boundary("objective", objective),
@@ -247,6 +265,8 @@ class WorkflowEngine:
             owner=require_boundary("owner", owner),
             stop_condition=require_boundary("stop_condition", stop_condition),
             evidence_refs=refs,
+            created_at=now,
+            updated_at=now,
         )
         self.ledger.append(
             "task.created",
@@ -328,10 +348,12 @@ class WorkflowEngine:
         refs = _validate_refs(record.get("evidence_refs"))
         decision = judge(record)
         accepted = decision["disposition"] == "ACCEPT"
+        source_ref = record.get("source_ref")
+        claim = record.get("claim")
         payload = {
             "task_id": task_id,
-            "source_ref": str(record.get("source_ref", "")),
-            "claim": str(record.get("claim", "")),
+            "source_ref": source_ref if isinstance(source_ref, str) else "",
+            "claim": claim if isinstance(claim, str) else "",
             "disposition": decision["disposition"],
             "reasons": decision["reasons"],
             "evidence_refs": refs,
@@ -368,6 +390,7 @@ class WorkflowEngine:
             proposed_action=proposed_action,
             evidence_refs=refs,
             submitted_by=APOLLYON_ACTOR,
+            submitted_at=_now(),
         )
         self.ledger.append(
             "recommendation.submitted",
@@ -419,6 +442,14 @@ class WorkflowEngine:
                 f"recommendation {recommendation_id} already decided "
                 f"({rec.decision}); decisions are append-only"
             )
+        outcome = ReviewOutcome(
+            recommendation_id=recommendation_id,
+            decision=decision,
+            decided_by=decided_by,
+            rationale=rationale,
+            evidence_refs=refs,
+            decided_at="",
+        )
         event = self.ledger.append(
             "review.recorded",
             {
@@ -429,14 +460,7 @@ class WorkflowEngine:
                 "evidence_refs": refs,
             },
         )
-        outcome = ReviewOutcome(
-            recommendation_id=recommendation_id,
-            decision=decision,
-            decided_by=decided_by,
-            rationale=rationale,
-            evidence_refs=refs,
-            decided_at=event.timestamp,
-        )
+        outcome.decided_at = event.timestamp
         rec.decision = decision
         self.reviews.append(outcome)
         return outcome
