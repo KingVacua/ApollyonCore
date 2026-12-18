@@ -1,0 +1,27 @@
+name: apply core storage hardening
+on:
+  push:
+    branches: [core-storage-hardening]
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: core-storage-hardening
+          fetch-depth: 0
+      - name: Apply archive
+        run: |
+          set -euo pipefail
+          cat .push/chunk* | base64 -d > /tmp/changed.tar.gz
+          test "$(stat -c%s /tmp/changed.tar.gz)" -eq 22337
+          echo "70ef0e5195c07ffe5c29ab57f24d6c3b63fcee4e676706a545e1609ee9926ade  /tmp/changed.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/changed.tar.gz -C .
+          rm -rf .push
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Harden core state files, identifiers, writes, and CLI errors"
+          git push origin HEAD:core-storage-hardening
