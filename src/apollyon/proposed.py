@@ -21,27 +21,46 @@ KERNELS = (
     "qcore",
 )
 
+_COMPONENT_SPECS = (
+    ("seel", None),
+    ("ap_con", None),
+    ("recordkeeper", None),
+    ("qcore", None),
+    ("energy_manager", None),
+    ("operations_board", "UNBOUND"),
+)
+
 COMPONENTS = {
-    "seel": {"status": PROPOSED, "implementation": NOT_BUILT},
-    "ap_con": {"status": PROPOSED, "implementation": NOT_BUILT},
-    "recordkeeper": {"status": PROPOSED, "implementation": NOT_BUILT},
-    "qcore": {"status": PROPOSED, "implementation": NOT_BUILT},
-    "energy_manager": {"status": PROPOSED, "implementation": NOT_BUILT},
-    "operations_board": {
+    name: {
         "status": PROPOSED,
         "implementation": NOT_BUILT,
-        "binding": "UNBOUND",
-    },
+        **({"binding": binding} if binding is not None else {}),
+    }
+    for name, binding in _COMPONENT_SPECS
 }
 
 
-def component_record() -> dict:
+def component_record(*args: object, **kwargs: object) -> dict:
+    if args:
+        raise ValueError("component_record takes no positional arguments")
+    if kwargs:
+        raise ValueError(
+            "unknown field(s): " + ", ".join(sorted(str(key) for key in kwargs))
+        )
+    components = {
+        name: {
+            "status": PROPOSED,
+            "implementation": NOT_BUILT,
+            **({"binding": binding} if binding is not None else {}),
+        }
+        for name, binding in _COMPONENT_SPECS
+    }
     return {
         "status_vocabulary": PROPOSED,
         "kernels": [
             {"name": name, "status": PROPOSED, "implementation": NOT_BUILT}
             for name in KERNELS
         ],
-        "components": COMPONENTS,
+        "components": components,
         "executes": False,
     }

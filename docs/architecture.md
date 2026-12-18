@@ -8,6 +8,8 @@ src/apollyon/
                 EvidenceStatus vocabularies; authority exceptions
   workflow.py   WorkflowEngine: validates and appends state changes;
                 rebuilds state by replaying the ledger
+  inheritance.py Worthy-inheritance gate (judge)
+  proposed.py   Proposed component vocabulary and fresh snapshot builder
   storage.py    Ledger: append-only JSONL with SHA-256 hash chain and
                 chain verification
   cli.py        argparse CLI over the engine
@@ -70,6 +72,39 @@ linkage, and hashes; any mismatch raises and the ledger is rejected.
   rejects the load without deleting other valid ledger lines.
 - Read-only commands (`task show`, `ledger`, `ledger --verify`) do not
   create folders, checkpoints, or any other file.
+
+## Rule and model hardening
+
+- `inheritance.judge` accepts only `source_ref`, `claim`, `trust_class`,
+  `effects`, `status`, and optional `evidence_refs`. Missing, null, or
+  blank source, claim, or trust class still returns a quarantine result
+  with the documented reason. Wrong types, unknown fields, overlong
+  values, non-ASCII text, and control characters raise one plain
+  `ValueError` naming the field. Effects must be a list of non-empty
+  strings; rogue effects are sorted. The input map is never changed.
+- `Task`, `Recommendation`, and `ReviewOutcome` validate ids with the
+  storage rule (`[A-Za-z0-9._-]+`, max 128, not `.` or `..`). Text fields
+  are single-line ASCII, at most 4096 characters, and required fields
+  cannot be blank. `evidence_refs` must be a list of non-empty ASCII
+  strings and is copied into a new list. Lifecycle, evidence status, and
+  review decision values must be in their documented vocabularies.
+  Missing required fields and unknown keyword fields raise one plain
+  `ValueError` naming the field.
+- Rule and model functions do not read the wall clock, files, random
+  values, or the network. `Task`, `Recommendation`, and `ReviewOutcome`
+  default timestamps to an empty string; `WorkflowEngine` supplies UTC
+  timestamps when it records new state. `Task.touch` uses an explicit
+  timestamp or the latest stored timestamp, never the wall clock.
+- `proposed.component_record` returns fresh nested dictionaries on every
+  call. Mutating the result or the public `COMPONENTS` map does not change
+  later snapshots. It accepts no input fields; extra arguments are refused
+  with a plain `ValueError`.
+- Not applicable in these rule modules: duplicate record ids, self-
+  inheritance, and inheritance cycles or diamonds. `judge` accepts one
+  record with no id or parent/ancestor relation; unknown relation fields
+  such as `id`, `parent`, or `ancestors` are refused. Duplicate task and
+  recommendation ids remain enforced by `WorkflowEngine`. These modules
+  also have no integer field, so a boolean-as-integer case does not apply.
 
 ## CLI behavior
 
