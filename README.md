@@ -32,6 +32,14 @@ recommends, operators record decisions, nothing executes.**
   append-only; approving records a decision but executes nothing.
 - All state lives in an append-only, hash-chained JSONL ledger that is
   verified on load and rebuilt by replay.
+- State files are size-bounded (1 MiB), shape-checked, and written
+  atomically. A corrupt or read-only state file fails with one plain
+  `error:` line and leaves the old bytes whole. Symlinks are refused.
+- Task and recommendation ids are limited to ASCII `[A-Za-z0-9._-]+`
+  (max 128 characters, not `.` or `..`).
+- CLI exit codes: `0` success or `--help`, `1` domain/state error, `2`
+  argument error. Argument errors print one plain line, not a usage dump.
+  Read-only commands never create or change files.
 
 ## Quick start
 

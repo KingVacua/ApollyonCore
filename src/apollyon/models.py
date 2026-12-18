@@ -10,8 +10,12 @@ Design rules (see docs/scope.md):
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+
+MAX_IDENTIFIER_LENGTH = 128
+_IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
 def _now() -> str:
@@ -25,6 +29,27 @@ def require_boundary(name: str, value: str) -> str:
             f"{name} is a required task boundary; it cannot be blank"
         )
     return value.strip()
+
+
+def validate_identifier(name: str, value: object) -> str:
+    """Refuse unsafe ids before they reach a path or lookup."""
+    if not isinstance(value, str):
+        raise ValueError(f"{name} must be a string")
+    if not value:
+        raise ValueError(f"{name} cannot be empty")
+    if len(value) > MAX_IDENTIFIER_LENGTH:
+        raise ValueError(
+            f"{name} is too long (max {MAX_IDENTIFIER_LENGTH} characters)"
+        )
+    if value in {".", ".."}:
+        raise ValueError(f"{name} is not allowed: {value!r}")
+    if "/" in value or "\\" in value or "\x00" in value:
+        raise ValueError(f"{name} contains a forbidden path character")
+    if not value.isascii():
+        raise ValueError(f"{name} must be ASCII")
+    if not _IDENTIFIER_RE.match(value):
+        raise ValueError(f"{name} contains unsupported characters")
+    return value
 
 
 class Lifecycle:

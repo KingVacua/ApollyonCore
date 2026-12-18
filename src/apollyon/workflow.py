@@ -20,11 +20,26 @@ from apollyon.models import (
     ReviewOutcome,
     Task,
     require_boundary,
+    validate_identifier,
 )
 from apollyon.storage import Ledger
 
 APOLLYON_ACTOR = "apollyon"
 DEFAULT_LEDGER_PATH = "data/apollyon/ledger.jsonl"
+
+
+def _validate_refs(value: Any, name: str = "evidence_refs") -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or any(not isinstance(item, str) for item in value):
+        raise ValueError(f"{name} must be a list of strings")
+    return list(value)
+
+
+def _require_text(name: str, value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} is required and cannot be blank")
+    return value
 
 
 class WorkflowEngine:
@@ -39,61 +54,166 @@ class WorkflowEngine:
 
     def _replay(self) -> None:
         for event in self.ledger.events():
-            self._apply(event.kind, event.payload, event.timestamp)
+            try:
+                self._apply(event.kind, event.payload, event.timestamp)
+            except (
+                KeyError,
+                TypeError,
+                AttributeError,
+                ValueError,
+                InvalidTransition,
+                AuthorityError,
+            ) as exc:
+                raise ValueError(
+                    f"{self.ledger.path}: invalid {event.kind} event at seq "
+                    f"{event.seq}: {exc}"
+                ) from exc
 
     def _apply(self, kind: str, payload: dict[str, Any], timestamp: str) -> None:
         if kind == "task.created":
-            self.tasks[payload["id"]] = Task(
-                id=payload["id"],
-                objective=payload["objective"],
-                scope=payload["scope"],
-                owner=payload["owner"],
-                stop_condition=payload["stop_condition"],
-                evidence_refs=list(payload.get("evidence_refs", [])),
-                lifecycle=payload.get("lifecycle", Lifecycle.INTAKE),
-                evidence_status=payload.get(
-                    "evidence_status", EvidenceStatus.PROPOSED
+            task_id = validate_identifier("task id", payload.get("id"))
+            if task_id in self.tasks:
+                raise ValueError(f"duplicate task id in ledger: {task_id}")
+            lifecycle = payload.get("lifecycle", Lifecycle.INTAKE)
+            if not isinstance(lifecycle, str) or lifecycle not in Lifecycle.ALL:
+                raise ValueError(f"unknown lifecycle state in ledger: {lifecycle!r}")
+            status = payload.get("evidence_status", EvidenceStatus.PROPOSED)
+            if not isinstance(status, str) or status not in EvidenceStatus.ALL:
+                raise ValueError(f"unknown evidence status in ledger: {status!r}")
+            created_at = payload.get("created_at", "")
+            updated_at = payload.get("updated_at", "")
+            if not isinstance(created_at, str) or not isinstance(updated_at, str):
+                raise ValueError("task timestamps must be strings")
+            self.tasks[task_id] = Task(
+                id=task_id,
+                objective=require_boundary("objective", payload.get("objective")),
+                scope=require_boundary("scope", payload.get("scope")),
+                owner=require_boundary("owner", payload.get("owner")),
+                stop_condition=require_boundary(
+                    "stop_condition", payload.get("stop_condition")
                 ),
-                created_at=payload.get("created_at", ""),
-                updated_at=payload.get("updated_at", ""),
+                evidence_refs=_validate_refs(payload.get("evidence_refs", [])),
+                lifecycle=lifecycle,
+                evidence_status=status,
+                created_at=created_at,
+                updated_at=updated_at,
             )
         elif kind == "task.lifecycle.transition":
-            task = self.tasks[payload["task_id"]]
-            task.lifecycle = payload["to"]
+            task_id = validate_identifier("task id", payload.get("task_id"))
+            task = self.tasks.get(task_id)
+            if task is None:
+                raise ValueError(f"unknown task: {task_id}")
+            from_state = payload.get("from")
+            if from_state is not None and from_state != task.lifecycle:
+                raise ValueError(
+                    f"lifecycle transition from {from_state!r} does not match "
+                    f"current state {task.lifecycle!r}"
+                )
+            to_state = payload.get("to")
+            if not isinstance(to_state, str) or to_state not in Lifecycle.ALL:
+                raise ValueError(f"unknown lifecycle state: {to_state!r}")
+            allowed = Lifecycle.TRANSITIONS[task.lifecycle]
+            if to_state not in allowed:
+                raise ValueError(
+                    f"lifecycle transition {task.lifecycle} -> {to_state} "
+                    "not allowed"
+                )
+            task.lifecycle = to_state
             task.updated_at = timestamp
         elif kind == "task.evidence_status.set":
-            task = self.tasks[payload["task_id"]]
-            task.evidence_status = payload["status"]
-            task.evidence_refs.extend(payload.get("evidence_refs_added", []))
+            task_id = validate_identifier("task id", payload.get("task_id"))
+            task = self.tasks.get(task_id)
+            if task is None:
+                raise ValueError(f"unknown task: {task_id}")
+            status = payload.get("status")
+            if not isinstance(status, str) or status not in EvidenceStatus.ALL:
+                raise ValueError(f"unknown evidence status: {status!r}")
+            if (
+                task.evidence_status == EvidenceStatus.CONFLICT
+                and status != EvidenceStatus.CONFLICT
+            ):
+                raise ValueError("conflict is sticky in ledger replay")
+            task.evidence_status = status
+            task.evidence_refs.extend(
+                _validate_refs(payload.get("evidence_refs_added", []))
+            )
             task.updated_at = timestamp
         elif kind in {"status.unwitnessed", "inheritance.quarantined"}:
+            task_id = validate_identifier("task id", payload.get("task_id"))
+            if task_id not in self.tasks:
+                raise ValueError(f"unknown task: {task_id}")
             return
         elif kind == "inheritance.accepted":
-            task = self.tasks[payload["task_id"]]
-            task.evidence_refs.extend(payload.get("evidence_refs", []))
+            task_id = validate_identifier("task id", payload.get("task_id"))
+            task = self.tasks.get(task_id)
+            if task is None:
+                raise ValueError(f"unknown task: {task_id}")
+            task.evidence_refs.extend(_validate_refs(payload.get("evidence_refs", [])))
             task.updated_at = timestamp
         elif kind == "recommendation.submitted":
-            self.recommendations[payload["id"]] = Recommendation(
-                id=payload["id"],
-                task_id=payload["task_id"],
-                summary=payload["summary"],
-                proposed_action=payload["proposed_action"],
-                evidence_refs=list(payload.get("evidence_refs", [])),
-                submitted_by=payload.get("submitted_by", APOLLYON_ACTOR),
-                submitted_at=payload.get("submitted_at", ""),
-                decision=payload.get("decision", "pending"),
+            rec_id = validate_identifier("recommendation id", payload.get("id"))
+            if rec_id in self.recommendations:
+                raise ValueError(f"duplicate recommendation id in ledger: {rec_id}")
+            task_id = validate_identifier("task id", payload.get("task_id"))
+            if task_id not in self.tasks:
+                raise ValueError(f"unknown task: {task_id}")
+            submitted_by = _require_text("submitted_by", payload.get("submitted_by"))
+            submitted_at = _require_text("submitted_at", payload.get("submitted_at"))
+            decision = payload.get("decision", "pending")
+            if not isinstance(decision, str) or decision not in {
+                "pending", "approved", "rejected"
+            }:
+                raise ValueError(f"unknown recommendation decision: {decision!r}")
+            self.recommendations[rec_id] = Recommendation(
+                id=rec_id,
+                task_id=task_id,
+                summary=_require_text("summary", payload.get("summary")),
+                proposed_action=_require_text(
+                    "proposed_action", payload.get("proposed_action")
+                ),
+                evidence_refs=_validate_refs(payload.get("evidence_refs", [])),
+                submitted_by=submitted_by,
+                submitted_at=submitted_at,
+                decision=decision,
             )
         elif kind == "review.recorded":
-            self.recommendations[payload["recommendation_id"]].decision = (
-                payload["decision"]
+            recommendation_id = validate_identifier(
+                "recommendation id", payload.get("recommendation_id")
             )
+            rec = self.recommendations.get(recommendation_id)
+            if rec is None:
+                raise ValueError(f"unknown recommendation: {recommendation_id}")
+            if rec.is_decided:
+                raise ValueError(
+                    f"recommendation {recommendation_id} already decided "
+                    f"({rec.decision})"
+                )
+            decision = payload.get("decision")
+            if not isinstance(decision, str) or decision not in {
+                "approved", "rejected"
+            }:
+                raise ValueError("decision must be 'approved' or 'rejected'")
+            decided_by = payload.get("decided_by")
+            if (
+                not isinstance(decided_by, str)
+                or not decided_by.strip()
+                or decided_by.strip().lower() == APOLLYON_ACTOR
+            ):
+                raise AuthorityError(
+                    "review decisions require an operator label other than "
+                    "the engine's reserved name"
+                )
+            rationale = payload.get("rationale", "")
+            if not isinstance(rationale, str):
+                raise ValueError("rationale must be a string")
+            self.recommendations[recommendation_id].decision = decision
             self.reviews.append(
                 ReviewOutcome(
-                    recommendation_id=payload["recommendation_id"],
-                    decision=payload["decision"],
-                    decided_by=payload["decided_by"],
-                    rationale=payload.get("rationale", ""),
-                    evidence_refs=list(payload.get("evidence_refs", [])),
+                    recommendation_id=recommendation_id,
+                    decision=decision,
+                    decided_by=decided_by,
+                    rationale=rationale,
+                    evidence_refs=_validate_refs(payload.get("evidence_refs", [])),
                     decided_at=timestamp,
                 )
             )
@@ -110,16 +230,23 @@ class WorkflowEngine:
         task_id: str | None = None,
     ) -> Task:
         if task_id is None:
-            task_id = f"task-{len(self.tasks) + 1:04d}"
+            index = len(self.tasks) + 1
+            task_id = f"task-{index:04d}"
+            while task_id in self.tasks:
+                index += 1
+                task_id = f"task-{index:04d}"
+        else:
+            task_id = validate_identifier("task id", task_id)
         if task_id in self.tasks:
             raise ValueError(f"task id already exists: {task_id}")
+        refs = _validate_refs(evidence_refs)
         task = Task(
             id=task_id,
             objective=require_boundary("objective", objective),
             scope=require_boundary("scope", scope),
             owner=require_boundary("owner", owner),
             stop_condition=require_boundary("stop_condition", stop_condition),
-            evidence_refs=list(evidence_refs or []),
+            evidence_refs=refs,
         )
         self.ledger.append(
             "task.created",
@@ -133,7 +260,7 @@ class WorkflowEngine:
         return task
 
     def advance_lifecycle(self, task_id: str, to_state: str) -> Task:
-        if to_state not in Lifecycle.ALL:
+        if not isinstance(to_state, str) or to_state not in Lifecycle.ALL:
             raise InvalidTransition(f"unknown lifecycle state: {to_state}")
         task = self._require_task(task_id)
         allowed = Lifecycle.TRANSITIONS[task.lifecycle]
@@ -153,7 +280,7 @@ class WorkflowEngine:
     def set_evidence_status(
         self, task_id: str, status: str, evidence_refs: list[str] | None = None
     ) -> Task:
-        if status not in EvidenceStatus.ALL:
+        if not isinstance(status, str) or status not in EvidenceStatus.ALL:
             raise InvalidTransition(f"unknown evidence status: {status}")
         task = self._require_task(task_id)
         if (
@@ -163,7 +290,7 @@ class WorkflowEngine:
             raise InvalidTransition(
                 "conflict is sticky; a rogue status cannot overwrite it"
             )
-        new_refs = list(evidence_refs or [])
+        new_refs = _validate_refs(evidence_refs)
         event = self.ledger.append(
             "task.evidence_status.set",
             {
@@ -185,7 +312,20 @@ class WorkflowEngine:
     def ingest_inheritance(self, task_id: str, record: dict | None) -> dict:
         """Record a worthy inheritance or quarantine it. Executes nothing."""
         self._require_task(task_id)
+        if record is not None and not isinstance(record, dict):
+            raise ValueError("inheritance record must be a JSON object")
         record = record or {}
+        for key in ("source_ref", "claim", "trust_class", "status"):
+            value = record.get(key)
+            if value is not None and not isinstance(value, str):
+                raise ValueError(f"{key} must be a string")
+        effects = record.get("effects")
+        if effects is not None and (
+            not isinstance(effects, list)
+            or any(not isinstance(item, str) for item in effects)
+        ):
+            raise ValueError("effects must be a list of strings")
+        refs = _validate_refs(record.get("evidence_refs"))
         decision = judge(record)
         accepted = decision["disposition"] == "ACCEPT"
         payload = {
@@ -194,7 +334,7 @@ class WorkflowEngine:
             "claim": str(record.get("claim", "")),
             "disposition": decision["disposition"],
             "reasons": decision["reasons"],
-            "evidence_refs": list(record.get("evidence_refs") or []),
+            "evidence_refs": refs,
         }
         kind = "inheritance.accepted" if accepted else "inheritance.quarantined"
         event = self.ledger.append(kind, payload)
@@ -213,13 +353,20 @@ class WorkflowEngine:
         evidence_refs: list[str] | None = None,
     ) -> Recommendation:
         self._require_task(task_id)
-        rec_id = f"rec-{len(self.recommendations) + 1:04d}"
+        summary = _require_text("summary", summary)
+        proposed_action = _require_text("proposed_action", proposed_action)
+        refs = _validate_refs(evidence_refs)
+        index = len(self.recommendations) + 1
+        rec_id = f"rec-{index:04d}"
+        while rec_id in self.recommendations:
+            index += 1
+            rec_id = f"rec-{index:04d}"
         rec = Recommendation(
             id=rec_id,
             task_id=task_id,
             summary=summary,
             proposed_action=proposed_action,
-            evidence_refs=list(evidence_refs or []),
+            evidence_refs=refs,
             submitted_by=APOLLYON_ACTOR,
         )
         self.ledger.append(
@@ -246,14 +393,24 @@ class WorkflowEngine:
         rationale: str = "",
         evidence_refs: list[str] | None = None,
     ) -> ReviewOutcome:
-        if decision not in {"approved", "rejected"}:
+        recommendation_id = validate_identifier(
+            "recommendation id", recommendation_id
+        )
+        if not isinstance(decision, str) or decision not in {"approved", "rejected"}:
             raise ValueError("decision must be 'approved' or 'rejected'")
-        if not decided_by or decided_by.strip().lower() == APOLLYON_ACTOR:
+        if (
+            not isinstance(decided_by, str)
+            or not decided_by.strip()
+            or decided_by.strip().lower() == APOLLYON_ACTOR
+        ):
             raise AuthorityError(
                 "review decisions require an operator label other than the "
                 "engine's reserved name (a label check, not authenticated "
                 "authority)"
             )
+        if not isinstance(rationale, str):
+            raise ValueError("rationale must be a string")
+        refs = _validate_refs(evidence_refs)
         rec = self.recommendations.get(recommendation_id)
         if rec is None:
             raise ValueError(f"unknown recommendation: {recommendation_id}")
@@ -269,7 +426,7 @@ class WorkflowEngine:
                 "decision": decision,
                 "decided_by": decided_by,
                 "rationale": rationale,
-                "evidence_refs": list(evidence_refs or []),
+                "evidence_refs": refs,
             },
         )
         outcome = ReviewOutcome(
@@ -277,7 +434,7 @@ class WorkflowEngine:
             decision=decision,
             decided_by=decided_by,
             rationale=rationale,
-            evidence_refs=list(evidence_refs or []),
+            evidence_refs=refs,
             decided_at=event.timestamp,
         )
         rec.decision = decision
@@ -285,6 +442,7 @@ class WorkflowEngine:
         return outcome
 
     def _require_task(self, task_id: str) -> Task:
+        validate_identifier("task id", task_id)
         task = self.tasks.get(task_id)
         if task is None:
             raise ValueError(f"unknown task: {task_id}")
