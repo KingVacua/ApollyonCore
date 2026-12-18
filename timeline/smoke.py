@@ -1,10 +1,8 @@
 import os
 from threading import Thread
 from unittest.mock import patch
-from wsgiref.simple_server import make_server
-
 from playwright.sync_api import expect, sync_playwright
-from server import application
+from server import application, make_server
 
 user = 'smoke-user'
 password = 'local-smoke-test-only-not-a-secret'
