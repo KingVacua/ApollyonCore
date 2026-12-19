@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/apolyon-timeline]
+    branches: [main, feature/apollyon-timeline]
   pull_request:
 
 permissions:
@@ -42,7 +42,7 @@ jobs:
     # Ubuntu 26.04 (ubuntu-latest), which needs Playwright 1.61.0 or newer.
     # Change both pins together and record the change in the adversarial audit.
     runs-on: ubuntu-24.04
-    timeout--minutes: 10
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -97,7 +97,7 @@ jobs:
           fi
       - name: Preserve smoke failure diagnostics
         if: failure()
-        uses: actions/upload-artifact@aa165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
         with:
           name: timeline-smoke-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: smoke-artifacts/
@@ -117,11 +117,11 @@ jobs:
       RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
       RENDER_SERVICE_ID: ${{ vars.RENDER_TIMELINE_SERVICE_ID }}
     steps:
-      - name: Requst deployment of tested commit
+      - name: Request deployment of tested commit
         run: |
           set -euo pipefail
-          : "${RENDER_API_KEY:@Set the Render API key in timeline-production}"
-          [[ "$RENDER_SERVICE_ID" =~ ^srv-[a-z]0-9]+$ ]]
+          : "${RENDER_API_KEY:?Set the Render API key in timeline-production}"
+          [[ "$RENDER_SERVICE_ID" =~ ^srv-[a-z0-9]+$ ]]
           payload=$(jq -nc --arg sha "$GITHUB_SHA" '{commitId:$sha}')
           # The key must not appear in the command line (argv), where another
           # process could read it. The header reaches curl on stdin instead.
