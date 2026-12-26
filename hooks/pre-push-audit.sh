@@ -1,1 +1,118 @@
-IyEvdXNyL2Jpbi9lbnYgYmFzaAojCiMg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSACiMgIFZhY3VhSW50ZXJ2YWwgwrcgUHJlLVB1c2ggQXVkaXQgR2F0ZSAgdjEuMS4wCiMKIyAgQSBHaXQgcHJlLXB1c2ggaG9vayB0aGF0IHJlZnVzZXMgdG8gbGV0IGEgcHVzaCB0aHJvdWdoIHVudGlsIHRoZSByZXBvc2l0b3J5CiMgIHBhc3NlcyBhIHNpeC1wb2ludCBhdWRpdDoKIwojICAgIFsxXSBtZXJnZSBjb25mbGljdHMgIOKAlCBubyB1bm1lcmdlZCBwYXRocywgbm8gbGVmdG92ZXIgY29uZmxpY3QgbWFya2VycywKIyAgICAgICAgICAgICAgICAgICAgICAgICAgIG5vIG1lcmdlL2NoZXJyeS1waWNrL3JldmVydCBpbiBwcm9ncmVzcywgYW5kIGEKIyAgICAgICAgICAgICAgICAgICAgICAgICAgIHRyaWFsIG1lcmdlIGFnYWluc3QgdGhlIHJlbW90ZSBkZXRlY3RzIGNvbmZsaWN0cwojICAgICAgICAgICAgICAgICAgICAgICAgICAgYmVmb3JlIHRoZXkgaGFwcGVuCiMgICAgWzJdIHdvcmtpbmcgdHJlZSAgICAg4oCUIG5vdGhpbmcgc3RhZ2VkIG9yIHVuc3RhZ2VkICh1bnRyYWNrZWQgPSB3YXJuaW5nKQojICAgIFszXSBkaXZlcmdlbmNlICAgICAgIOKAlCBicmFuY2ggaXMgbm90IGJlaGluZCB0aGUgcmVtb3RlCiMgICAgWzRdIGxpbnRlcnMgICAgICAgICAg4oCUIG5wbSBsaW50IC8gZXNsaW50IC8gcHJldHRpZXIgLyBydWZmIC8gZmxha2U4IC8KIyAgICAgICAgICAgICAgICAgICAgICAgICAgIGdvbGFuZ2NpLWxpbnQgLyBnbyB2ZXQgLyBzaGVsbGNoZWNrIG9uIHB1c2hlZCBmaWxlcwojICAgIFs1XSB0ZXN0cyAgICAgICAgICAgIOKAlCBucG0gdGVzdCAvIG1ha2UgdGVzdCAvIHB5dGVzdCAvIHVuaXR0ZXN0IC8gZ28gdGVzdCAvIGNhcmdvIHRlc3QKIyAgICBbNl0gaGVhZGxlc3MgY2hlY2tzICDigJQgdGhlIEdvZG90IHBsYXktdGhyb3VnaCBhbmQgcGxheS1ndWlkZSBkcmlmdCBjaGVja3MsCiMgICAgICAgICAgICAgICAgICAgICAgICAgICB3aGVuIGJvdGggZ2FtZSBjaGVjayBzY3JpcHRzIGV4aXN0IGFuZCBhIEdvZG90CiMgICAgICAgICAgICAgICAgICAgICAgICAgICBiaW5hcnkgaXMgb24gUEFUSCBvciBpbiBHT0RPVF9CSU47IHNraXBwZWQgb3RoZXJ3aXNlCiMKIyAgVXNhZ2UgKGF1dG9tYXRpYyk6ICBpbnN0YWxsZWQgYXMgLmdpdC9ob29rcy9wcmUtcHVzaCBieSBpbnN0YWxsLnNoCiMgIFVzYWdlIChtYW51YWwpOiAgICAgaG9va3MvcHJlLXB1c2gtYXVkaXQuc2ggLS1jaGVjawojICBCcmVhay1nbGFzczogICAgICAgIGdpdCBwdXNoIC0tbm8tdmVyaWZ5CiMgIENvbmZpZzogICAgICAgICAgICAucHJlLXB1c2gtYXVkaXQuY29uZiAoc291cmNlZCB3aGVuIHVudHJhY2tlZCBhbmQgbm90CiMgICAgICAgICAgICAgICAgICAgICB3b3JsZC13cml0YWJsZTsgc2VlIC5wcmUtcHVzaC1hdWRpdC5jb25mLmV4YW1wbGUpCiMgIEF1ZGl0IGxvZzogICAgICAgICAkKGdpdCByZXYtcGFyc2UgLS1naXQtZGlyKS9wcmUtcHVzaC1hdWRpdC5sb2cgKG9uZSBKU09OCiMgICAgICAgICAgICAgICAgICAgICBsaW5lIHBlciBhdHRlbXB0KQojCiMgIFJlcXVpcmVzIGJhc2ggMy4yKyAobWFjT1MgZGVmYXVsdCBjb21wYXRpYmxlKS4gTm8gbmV0d29yayBhY2Nlc3MgbmVlZGVkCiMgIGJleW9uZCB3aGF0IHRoZSB1bmRlcmx5aW5nIHRlc3QvbGludCBjb21tYW5kcyB0aGVtc2VsdmVzIHVzZS4KIyDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIAKCnNldCAtdW8gcGlwZWZhaWwKClZFUlNJT049IjEuMS4wIgoKIyDilIDilIAgQ29uZmlndXJhdGlvbiBkZWZhdWx0cyAob3ZlcnJpZGUgdmlhIC5wcmUtcHVzaC1hdWRpdC5jb25mKSDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIDilIAKQkxPQ0tfQ09ORkxJQ1RTPTEgICAgICMgYmxvY2sgcHVzaCBvbiB1bm1lcmdlZCBwYXRocyAvIGNvbmZsaWN0IG1hcmtlcnMKQkxPQ0tfVU5DT01NSVRURUQ9MSAgICMgYmxvY2sgcHVzaCBvbiBzdGFnZWQgb3IgdW5zdGFnZWQgY2hhbmdlcwpXQVJOX1VOVFJBQ0tFRD0xICAgICAgIyB3YXJuIChkb24ndCBibG9jaykgb24gdW50cmFja2VkIGZpbGVzCkJMT0NLX0JFSElORD0xICAgICAgICAjIGJsb2NrIHB1c2ggd2hlbiBsb2NhbCBicmFuY2ggaXMgYmVoaW5kIHJlbW90ZQpCTE9DS19MSU5UPTEgICAgICAgICAgIyBibG9jayBwdXNoIHdoZW4gbGludGVycyBmYWlsCkJMT0NLX1RFU1RTPTEgICAgICAgICAjIGJsb2NrIHB1c2ggd2hlbiB0aGUgdGVzdCBzdWl0ZSBmYWlscwpCTE9DS19HT0RPVD0xICAgICAgICAgIyBibG9jayBwdXNoIHdoZW4gYW4gYXZhaWxhYmxlIEdvZG90IGhlYWRsZXNzIGNoZWNrIGZhaWxzClRFU1RfVElNRU9VVD02MDAgICAgICAjIHRlc3Qgc3VpdGUgdGltZW91dCwgc2Vjb25kcwpMSU5UX1RJTUVPVVQ9MzAwICAgICAgIyBwZXItbGludGVyIHRpbWVvdXQsIHNlY29uZHMKR09ET1RfVElNRU9VVD00MjAgICAgICMgaGVhZGxlc3MgcGxheS10aHJvdWdoIGNoZWNrIHRpbWVvdXQsIHNlY29uZHMKTUFYX1NURVBfT1VUUFVUX0JZVEVTPTEwNDg1NzYgICMgY2FwdHVyZWQgb3V0cHV0IHBlciBzdGVwLCBieXRlcwpMT0dfRU5BQkxFRD0xCiMgLS1naXQtZGlyLCBub3QgIi5naXQiOiBpbiBhIHdvcmt0cmVlIC5naXQgaXMgYSBmaWxlLCBub3QgYSBkaXJlY3RvcnkuCkxPR19GSUxFPSIkKGdpdCByZXYtcGFyc2UgLS1naXQtZGlyIDI+L2Rldi9udWxsIHx8IGVjaG8gLmdpdCkvcHJlLXB1c2gtYXVkaXQubG9nIgoKIyBUaGUgY29uZmlnIGlzIHNoZWxsLCBzbyBvbmx5IHJlYWQgYSBjb3B5IHRoYXQgZ2l0IGRvZXMgbm90IHRyYWNrIGFuZCB0aGF0CiMgbm8gb25lIGVsc2UgY2FuIHdyaXRlLiBBIHRyYWNrZWQgY29uZmlnIHdvdWxkIGxldCBhbnkgYnJhbmNoIHJ1biBjb21tYW5kcwojIG9uIHRoZSBwdXNoZXIncyBtYWNoaW5lLgpDT05GX0ZJTEU9Ii5wcmUtcHVzaC1hdWRpdC5jb25mIgppZiBbIC1mICIkQ09ORl9GSUxFIiBdOyB0aGVuCiAgaWYgZ2l0IGxzLWZpbGVzIC0tZXJyb3ItdW5tYXRjaCAiJENPTkZfRklMRSIgPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICBlY2hvICJwcmUtcHVzaC1hdWRpdDogaWdub3JpbmcgJENPTkZfRklMRSDigJQgaXQgaXMgdHJhY2tlZCBieSBnaXQ7IGtlZXAgbG9jYWwgY29uZmlnIHVudHJhY2tlZCIgPiYyCiAgZWxpZiBbIC1uICIkKGZpbmQgIiRDT05GX0ZJTEUiIC1tYXhkZXB0aCAwIC1wZXJtIC1vK3cgMj4vZGV2L251bGwpIiBdOyB0aGVuCiAgICBlY2hvICJwcmUtcHVzaC1hdWRpdDogaWdub3JpbmcgJENPTkZfRklMRSDigJQgaXQgaXMgd29ybGQtd3JpdGFibGUiID4mMgogIGVsc2UKICAgICMgc2hlbGxjaGVjayBkaXNhYmxlPVNDMTA5MCxTQzEwOTEKICAgIC4gIi4vJENPTkZfRklMRSIKICBmaQpmaQoKIyDilIDilIAgQnJlYWstZ2xhc3MgZW52aXJvbm1lbnQgc3dpdGNoZXMgKGluIGFkZGl0aW9uIHRvIGdpdCBwdXNoIC0tbm8tdmVyaWZ5KSDilIDilIDilIAKaWYgWyAiJHtQUkVfUFVTSF9BVURJVF9TS0lQOi0wfSIgPSAiMSIgXTsgdGhlbgogIEJMT0NLX0NPTkZMSUNUUz0wOyBCTE9DS19VTkNPTU1JVFRFRD0wOyBCTE9DS19CRUhJTkQ9MDsgQkxPQ0tfTElOVD0wOyBCTE9DS19URVNUUz0wOyBCTE9DS19HT0RPVD0wCmZpClsgIiR7UFJFX1BVU0hfQVVESVRfU0tJUF9DT05GTElDVFM6LTB9IiA9ICIxIiBdICYmIEJMT0NLX0NPTkZMSUNUUz0wClsgIiR7UFJFX1BVU0hfQVVESVRfU0tJUF9DTEVBTjotMH0iICAgID0gIjEiIF0gJiYgQkxPQ0tfVU5DT01NSVRURUQ9MApbICIke1BSRV9QVVNIX0FVRElUX1NLSVBfQkVISU5EOi0wfSIgID0gIjEiIF0gJiYgQkxPQ0tfQkVISU5EPTAKWyAiJHtQUkVfUFVTSF9BVURJVF9TS0lQX0xJTlQ6LTB9IiAgICA9ICIxIiBdICYmIEJMT0NLX0xJTlQ9MApbICIke1BSRV9QVVNIX0FVRElUX1NLSVBfVEVTVFM6LTB9IiAgID0gIjEiIF0gJiYgQkxPQ0tfVEVTVFM9MApbICIke1BSRV9QVVNIX0FVRElUX1NLSVBfR09ET1Q6LTB9IiAgID0gIjEiIF0gJiYgQkxPQ0tfR09ET1Q9MAoKIyDilIDilIAgVGVybWluYWwgY29sb3JzIChkaXNhYmxlZCB3aGVuIG5vdCBhIFRUWSkg4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSA4pSACmlmIFsgLXQgMSBdOyB0aGVuCiAgUj0kJ1wwMzNbMG0nOyBCPSQnXDAzM1sxbSc7IERJTT0kJ1wwMzNbMm0nCiAgUkVEPSQnXDAzM1szMW0nOyBHUk49JCdcMDMzWzMybSc7IFlMVz0kJ1wwMzNbMzNtJzsgQkxVPSQnXDAzM1szNG0nCmVsc2UKICBSPSIiOyBCPSIiOyBESU09IiI7IFJFRD0iIjsgR1JOPSIiOyBZTFc9IiI7IEJMVT0iIgpmaQoKVElNRU9VVF9CSU49IiQoY29tbWFuZCAtdiB0aW1lb3V0IHx8IGNvbW1hbmQgLXYgZ3RpbWVvdXQgfHwgdHJ1ZSkiCgojIFJlcGxhY2Ugbm9uLUFTQ0lJL25vbi1wcmludGFibGUgYnl0ZXMgaW4gY2FwdHVyZWQgb3V0cHV0LCBhbmQgY2FwIGxpbmUgbGVuZ3RoLgpwbGFpbl9vdXRwdXQoKSB7CiAgTENfQUxMPUMgdHIgLWMgJ1wwMTJcMDQwLVwxNzYnICc/JyBcCiAgICB8IExDX0FMTD1DIGF3ayAneyBpZiAobGVuZ3RoKCQwKSA+IDI0MCkgJDAgPSBzdWJzdHIoJDAsIDEsIDIzNykgIi4uLiI7IHByaW50IH0nCn0KCnNhZmVfaW5saW5lKCkgeyAgIyBzYWZlX2lubGluZSA8dGV4dD4KICBwcmludGYgJyVzJyAiJDEiIHwgTENfQUxMPUMgdHIgLWMgJ1wwNDAtXDE3NicgJz8nIFwKICAgIHwgTENfQUxMPUMgYXdrICd7IGlmIChsZW5ndGgoJDApID4gMjQwKSAkMCA9IHN1YnN0cigkMCwgMSwgMjM3KSAiLi4uIjsgcHJpbnRmICIlcyIsICQwIH0nCn0KCmRpc3BsYXlfY29udGVudCgpIHsgICMgdmFsaWQgVVRGLTggZm9yIGEgc3VtbWFyeSByb3c7IGNvbnRyb2xzIGJlY29tZSA/CiAgaWYgY29tbWFuZCAtdiBpY29udiA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICAgIHByaW50ZiAnJXMnICIkMSIgfCBpY29udiAtZiBVVEYtOCAtdCBVVEYtOCAtYyAyPi9kZXYvbnVsbCBcCiAgICAgIHwgTENfQUxMPUMgdHIgJ1wwMDAtXDAxMFwwMTNcMDE0XDAxNi1cMDM3XDE3NycgJz8nCiAgZWxzZQogICAgc2FmZV9pbmxpbmUgIiQxIgogIGZpCn0KCiMg4pSA4pSAIE91dHB1dCBoZWxwZXJzIOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgApzYXkoKSAgeyBwcmludGYgJyVzXG4nICIkKiI7IH0KaGRyKCkgIHsgc2F5ICIiOyBzYXkgIiR7Qn0ke0JMVX3ilIDilIAgJCog4pSA4pSAJHtSfSI7IH0KYmFkKCkgIHsgc2F5ICIgICR7UkVEfeKclyR7Un0gJCoiOyB9Cndhcm4oKSB7IHNheSAiICAke1lMV30hJHtSfSAkKiI7IH0Kbm90ZSgpIHsgc2F5ICIgICR7RElNfSQqJHtSfSI7IH0KCiMg4pSA4pSAIFJlc3Vs dCBjb2xsZWN0aW9uIOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgOKUgApkZWNsYXJlIC1hIFJPV19MQUJFTFM9KCkgUk9XX1NUQVRVUz0oKSBSVE9XX0RFVEFJTC4uLg==
+#!/usr/bin/env bash
+#
+# ─────────────────────────────────────────────────────────────────────────────
+#  VacuaInterval · Pre-Push Audit Gate  v1.1.0
+#
+#  A Git pre-push hook that refuses to let a push through until the repository
+#  passes a six-point audit:
+#
+#    [1] merge conflicts  — no unmerged paths, no leftover conflict markers,
+#                           no merge/cherry-pick/revert in progress, and a
+#                           trial merge against the remote detects conflicts
+#                           before they happen
+#    [2] working tree     — nothing staged or unstaged (untracked = warning)
+#    [3] divergence       — branch is not behind the remote
+#    [4] linters          — npm lint / eslint / prettier / ruff / flake8 /
+#                           golangci-lint / go vet / shellcheck on pushed files
+#    [5] tests            — npm test / make test / pytest / unittest / go test / cargo test
+#    [6] headless checks  — the Godot play-through and play-guide drift checks,
+#                           when both game check scripts exist and a Godot
+#                           binary is on PATH or in GODOT_BIN; skipped otherwise
+#
+#  Usage (automatic):  installed as .git/hooks/pre-push by install.sh
+#  Usage (manual):     hooks/pre-push-audit.sh --check
+#  Break-glass:        git push --no-verify
+#  Config:            .pre-push-audit.conf (sourced when untracked and not
+#                     world-writable; see .pre-push-audit.conf.example)
+#  Audit log:         $(git rev-parse --git-dir)/pre-push-audit.log (one JSON
+#                     line per attempt)
+#
+#  Requires bash 3.2+ (macOS default compatible). No network access needed
+#  beyond what the underlying test/lint commands themselves use.
+# ────────────────────────────────────────────────────────────────────────────
+
+set -uo pipefail
+
+VERSION="1.1.0"
+
+# ── Configuration defaults (override via .pre-push-audit.conf) ───────────────
+BLOCK_CONFLICTS=1     # block push on unmerged paths / conflict markers
+BLOCK_UNCOMMITTED=1   # block push on staged or unstaged changes
+WARN_UNTRACKED=1      # warn (don't block) on untracked files
+BLOCK_BEHIND=1        # block push when local branch is behind remote
+BLOCK_LINT=1          # block push when linters fail
+BLOCK_TESTS=1         # block push when the test suite fails
+BLOCK_GODOT=1         # block push when an available Godot headless check fails
+TEST_TIMEOUT=600      # test suite timeout, seconds
+LINT_TIMEOUT=300      # per-linter timeout, seconds
+GODOT_TIMEOUT=420     # headless play-through check timeout, seconds
+MAX_STEP_OUTPUT_BYTES=1048576  # captured output per step, bytes
+LOG_ENABLED=1
+# --git-dir, not ".git": in a worktree .git is a file, not a directory.
+LOG_FILE="$(git rev-parse --git-dir 2>/dev/null || echo .git)/pre-push-audit.log"
+
+# The config is shell, so only read a copy that git does not track and that
+# no one else can write. A tracked config would let any branch run commands
+# on the pusher's machine.
+CONF_FILE=".pre-push-audit.conf"
+if [ -f "$CONF_FILE" ]; then
+  if git ls-files --error-unmatch "$CONF_FILE" >/dev/null 2>&1; then
+    echo "pre-push-audit: ignoring $CONF_FILE — it is tracked by git; keep local config untracked" >&2
+  elif [ -n "$(find "$CONF_FILE" -maxdepth 0 -perm -o+w 2>/dev/null)" ]; then
+    echo "pre-push-audit: ignoring $CONF_FILE — it is world-writable" >&2
+  else
+    # shellcheck disable=SC1090,SC1091
+    . "./$CONF_FILE"
+  fi
+fi
+
+# ── Break-glass environment switches (in addition to git push --no-verify) ───
+if [ "${PRE_PUSH_AUDIT_SKIP:-0}" = "1" ]; then
+  BLOCK_CONFLICTS=0; BLOCK_UNCOMMITTED=0; BLOCK_BEHIND=0; BLOCK_LINT=0; BLOCK_TESTS=0; BLOCK_GODOT=0
+fi
+[ "${PRE_PUSH_AUDIT_SKIP_CONFLICTS:-0}" = "1" ] && BLOCK_CONFLICTS=0
+[ "${PRE_PUSH_AUDIT_SKIP_CLEAN:-0}"    = "1" ] && BLOCK_UNCOMMITTED=0
+[ "${PRE_PUSH_AUDIT_SKIP_BEHIND:-0}"  = "1" ] && BLOCK_BEHIND=0
+[ "${PRE_PUSH_AUDIT_SKIP_LINT:-0}"    = "1" ] && BLOCK_LINT=0
+[ "${PRE_PUSH_AUDIT_SKIP_TESTS:-0}"   = "1" ] && BLOCK_TESTS=0
+[ "${PRE_PUSH_AUDIT_SKIP_GODOT:-0}"   = "1" ] && BLOCK_GODOT=0
+
+# ── Terminal colors (disabled when not a TTY) ────────────────────────────────
+if [ -t 1 ]; then
+  R=$'\033[0m'; B=$'\033[1m'; DIM=$'\033[2m'
+  RED=$'\033[31m'; GRN=$'\033[32m'; YLW=$'\033[33m'; BLU=$'\033[34m'
+else
+  R=""; B=""; DIM=""; RED=""; GRN=""; YLW=""; BLU=""
+fi
+
+TIMEOUT_BIN="$(command -v timeout || command -v gtimeout || true)"
+
+# Replace non-ASCII/non-printable bytes in captured output, and cap line length.
+plain_output() {
+  LC_ALL=C tr -c '\012\040-\176' '?' \
+    | LC_ALL=C awk '{ if (length($0) > 240) $0 = substr($0, 1, 237) "..."; print }'
+}
+
+safe_inline() {  # safe_inline <text>
+  printf '%s' "$1" | LC_ALL=C tr -c '\040-\176' '?' \
+    | LC_ALL=C awk '{ if (length($0) > 240) $0 = substr($0, 1, 237) "..."; printf "%s", $0 }'
+}
+
+display_content() {  # valid UTF-8 for a summary row; controls become ?
+  if command -v iconv >/dev/null 2>&1; then
+    printf '%s' "$1" | iconv -f UTF-8 -t UTF-8 -c 2>/dev/null \
+      | LC_ALL=C tr '\000-\010\013\014\016-\037\177' '?'
+  else
+    safe_inline "$1"
+  fi
+}
+
+# ── Output helpers ──────────────────────────────────────────────────────────
+say()  { printf '%s\n' "$*"; }
+hdr()  { say ""; say "${B}${BLU}── $* ──${R}"; }
+bad()  { say "  ${RED}✗${R} $*"; }
+warn() { say "  ${YLW}!${R} $*"; }
+note() { say "  ${DIM}$*${R}"; }
+
+# ── Result collection ─────────────────────────────────────────────────────────
+declare -a ROW_LABELS=() ROW_STATUS=() RTOW_DETAIL...
